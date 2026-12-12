@@ -40,21 +40,24 @@ jobs:
       # Package managers ignore a new release that carries an old version.
       - name: Compare packaging files with the tag
         run: |
-          deb=$(sed -n '1s/^[^(]*(\([^)-]*\).*/\1/p' debian/changelog)
-          rpm=$(awk '/^%global app_version/ {print $3; exit}' fedora/husky-panel.spec)
-          arch=$(sed -n 's/^pkgver=//p' arch/PKGBUILD)
+          # 1.0.0-flake2 in debian/changelog is 1.0.0-2 for Fedora and Arch Linux.
+          numeric() { sed -E 's/-[a-z]*([0-9]+)$/-\1/' <<< "$1"; }
+
+          deb=$(sed -n '1s/^[^(]*(\([^)]*\)).*/\1/p' debian/changelog)
+          rpm=$(sed -nE 's/^%global app_version +//p' fedora/husky-panel.spec)
+          rpm+="-$(sed -nE 's/^Release: +([0-9]+).*/\1/p' fedora/husky-panel.spec)"
+          arch="$(sed -n 's/^pkgver=//p' arch/PKGBUILD)-$(sed -n 's/^pkgrel=//p' arch/PKGBUILD)"
           echo "debian: $deb, fedora: $rpm, arch: $arch"
 
           expected="$deb"
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             expected="${GITHUB_REF#refs/tags/v}"
+            [[ "$expected" == *-* ]] || expected+="-1"
           fi
-          for version in "$deb" "$rpm" "$arch"; do
-            if [[ "$version" != "$expected" ]]; then
-              echo "::error::Expected version $expected in debian/changelog, fedora/husky-panel.spec and arch/PKGBUILD, found $version."
-              exit 1
-            fi
-          done
+          if [[ "$deb" != "$expected" || "$rpm" != "$(numeric "$expected")" || "$arch" != "$rpm" ]]; then
+            echo "::error::The packages are not at version $expected. Run ./bump-version before tagging."
+            exit 1
+          fi
 
   # ======================== Debian & Ubuntu ========================
 

@@ -1,91 +1,102 @@
-# Changelog | 更新信息
-## VERSION 1.0.1
-* marcus/gxde_patch_0420
-  * Fixed the issue that caused crash by module `Chameleon` is NOT found on some GXDE installations.
-  * 修复了在部分GXDE安装上报告`Chameleon`缺失而导致闪退的问题
-  * Added *Post Installation Manual for Running Husky Panel on GXDE*
-  * 新增文档*在GXDE上安装HuskyPanel后需要做的事*
-  * Fixed keyboard focus issue on XOrg sessions.
-  * 修复了在XOrg会话上的键盘焦点问题
-  * Fixed the alignment issue of the day of the week and date on calendar.
-  * 修复了日历中星期与日期未对齐的问题
-  * Fixed the menu height overflow problem.
-  * 修复了由于菜单比面板高度高而被截断的问题
+2026-04-21  MarcusPy827  <markus_verify@126.com>
 
-## VERSION 1.0.0
-* marcus/battery_manager_0417
-  * Implemented a battery manager.
-  * 实现了一个电源管理器
-  * Added a "about system" page in the config panel.
-  * 在配置面板中新增了「关于系统」页
+	* VERSION 1.0.1
 
-* marcus/xorg_fix_0417
-  * Fixed minor mistake on network manager flyout.
-  * 修复了网络管理器菜单中的一些问题
-  * Fixed focus/keyboard issue on XOrg session.
-  * 修复了在XOrg会话下的键盘输入问题
-  * Fixed App Indicator issue on some XOrg sessions.
-  * 针对某些XOrg会话修复了App Indicator不工作的问题
+	* marcus/gxde_patch_0420
+	  * Fixed the issue that caused crash by module `Chameleon` is NOT found on some GXDE installations.
+	  * 修复了在部分GXDE安装上报告`Chameleon`缺失而导致闪退的问题
+	  * Added *Post Installation Manual for Running Husky Panel on GXDE*
+	  * 新增文档*在GXDE上安装HuskyPanel后需要做的事*
+	  * Fixed keyboard focus issue on XOrg sessions.
+	  * 修复了在XOrg会话上的键盘焦点问题
+	  * Fixed the alignment issue of the day of the week and date on calendar.
+	  * 修复了日历中星期与日期未对齐的问题
+	  * Fixed the menu height overflow problem.
+	  * 修复了由于菜单比面板高度高而被截断的问题
 
-* marcus/wlan_manager_0414
-  * Implemented a network manager
-  * 新增了网络管理器
+2026-04-17  MarcusPy827  <markus_verify@126.com>
 
-* marcus/bluetooth_0412
-  * Implemented a bluetooth control panel.
-  * 新增了蓝牙控制面板
-  * Fixed main window translation missing issue.
-  * 修复了主窗口关于「翻译缺失」的报错
+	* VERSION 1.0.0
 
-* marcus/volume_control_0411
-  * Implemented a volume control panel.
-  * 新增了音量控制面板
-  * Added doxygen comment for `main.cc`.
-  * 为`main.cc`新增了doxygen注释
+	* marcus/battery_manager_0417
+	  * Implemented a battery manager.
+	  * 实现了一个电源管理器
+	  * Added a "about system" page in the config panel.
+	  * 在配置面板中新增了「关于系统」页
 
-* marcus/exit_panel_0409
-  * Added an exit panel button.
-  * 新增了退出按钮
+	* marcus/xorg_fix_0417
+	  * Fixed minor mistake on network manager flyout.
+	  * 修复了网络管理器菜单中的一些问题
+	  * Fixed focus/keyboard issue on XOrg session.
+	  * 修复了在XOrg会话下的键盘输入问题
+	  * Fixed App Indicator issue on some XOrg sessions.
+	  * 针对某些XOrg会话修复了App Indicator不工作的问题
 
-* marcus/xorg_support_0405
-  * Added Xorg session support.
-  * 新增了Xorg会话支持
-  * Fixed the month format issue under EN_US translation in calendar.
-  * 修复了日历中月份显示在英文下的格式问题
+	* marcus/wlan_manager_0414
+	  * Implemented a network manager
+	  * 新增了网络管理器
 
-* marcus/tray_fold_0403
-  * Added a config panel.
-  * 新增了一个配置面板
-  * Added a backend for reading/writing config.
-  * 新增了用于读写配置文件的后端
-  * Implemented tray icon fold feture.
-  * 实现了托盘图标折叠功能
+	* marcus/bluetooth_0412
+	  * Implemented a bluetooth control panel.
+	  * 新增了蓝牙控制面板
+	  * Fixed main window translation missing issue.
+	  * 修复了主窗口关于「翻译缺失」的报错
 
-* marcus/app_drawer_enhancement_0402
-  * Added missing translations to the session options.
-  * 为「会话选项」补充了缺失的翻译
-  * Added more QML animations to the side menu bar.
-  * 为侧边栏新增了更多QML动画
+	* marcus/volume_control_0411
+	  * Implemented a volume control panel.
+	  * 新增了音量控制面板
+	  * Added doxygen comment for `main.cc`.
+	  * 为`main.cc`新增了doxygen注释
 
-* marcus/wlroots_app_indicator_0402
-  * Redo the ripple and clip effects of `AppIndicator`.
-  * 重做了`AppIndicator`的涟漪与圆角裁剪效果
-  * Added `wlroots` WM support for `AppIndicator`.
-  * 为`AppIndicator`加入了`wlroots`系窗口管理器支持
+	* marcus/exit_panel_0409
+	  * Added an exit panel button.
+	  * 新增了退出按钮
 
-## VERSION 0.9.4 (DEMO RELEASE)
-* Re-implemented all elements w/ QML.
-* 使用QML重制了界面
-* Made a brand new calendar flyout.
-* 重做了日历UI
-* Enhanced AppDrawer style.
-* 改进了应用抽屉样式
-* Added tons of animations to the status bar, application drawer, and calendar.
-* 为状态栏、应用抽屉与日历加入了大量动画
+	* marcus/xorg_support_0405
+	  * Added Xorg session support.
+	  * 新增了Xorg会话支持
+	  * Fixed the month format issue under EN_US translation in calendar.
+	  * 修复了日历中月份显示在英文下的格式问题
 
-* **IMPORTANT**  Updated GitLab CI & GitHub Actions scripts
-* **IMPORTANT**  更新了GitLab CI与GitHub Actions脚本
+	* marcus/tray_fold_0403
+	  * Added a config panel.
+	  * 新增了一个配置面板
+	  * Added a backend for reading/writing config.
+	  * 新增了用于读写配置文件的后端
+	  * Implemented tray icon fold feture.
+	  * 实现了托盘图标折叠功能
 
-## VERSION 0.9.3 (DEMO RELEASE)
-* Initial commit with simple QWidget bars.
-* 初次提交，包含一个使用QWidget制作的状态栏。
+	* marcus/app_drawer_enhancement_0402
+	  * Added missing translations to the session options.
+	  * 为「会话选项」补充了缺失的翻译
+	  * Added more QML animations to the side menu bar.
+	  * 为侧边栏新增了更多QML动画
+
+	* marcus/wlroots_app_indicator_0402
+	  * Redo the ripple and clip effects of `AppIndicator`.
+	  * 重做了`AppIndicator`的涟漪与圆角裁剪效果
+	  * Added `wlroots` WM support for `AppIndicator`.
+	  * 为`AppIndicator`加入了`wlroots`系窗口管理器支持
+
+2026-04-01  MarcusPy827  <markus_verify@126.com>
+
+	* VERSION 0.9.4 (DEMO RELEASE)
+
+	* Re-implemented all elements w/ QML.
+	* 使用QML重制了界面
+	* Made a brand new calendar flyout.
+	* 重做了日历UI
+	* Enhanced AppDrawer style.
+	* 改进了应用抽屉样式
+	* Added tons of animations to the status bar, application drawer, and calendar.
+	* 为状态栏、应用抽屉与日历加入了大量动画
+
+	* **IMPORTANT**  Updated GitLab CI & GitHub Actions scripts
+	* **IMPORTANT**  更新了GitLab CI与GitHub Actions脚本
+
+2026-03-10  MarcusPy827  <markus_verify@126.com>
+
+	* VERSION 0.9.3 (DEMO RELEASE)
+
+	* Initial commit with simple QWidget bars.
+	* 初次提交，包含一个使用QWidget制作的状态栏。

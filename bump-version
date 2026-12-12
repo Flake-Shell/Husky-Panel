@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+
+# Copyright (C) 2026 CharOfString <root@charofstring.cc>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+"""Sets the version of the Debian, Fedora and Arch packages and of Bazel.
+
+Usage:
+  ./bump-version <version>    e.g. ./bump-version 1.0.0-flake1
+
+The release notes of the packages are taken from CHANGELOG, so write them there
+first:
+
+2026-12-12  Your Name  <you@example.com>
+
+	* VERSION 1.0.0-flake1
+
+	* Fixed something.
+	* 修复了某个问题
+
+"* VERSION 1.0.0" is used if there is no entry for exactly 1.0.0-flake1. Items in
+Chinese and the names of groups (items with nested items) are left out of the
+packages. Running the script again for the same version updates its notes.
+"""
+
+import datetime
+import email.utils
+import pathlib
+import re
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent
+
+
+def fail(message):
+    sys.exit(f"bump-version: {message}")
+
+
+def git_config(key):
+    result = subprocess.run(["git", "-C", ROOT, "config", key],
+                            capture_output=True, text=True)
+    return result.stdout.strip() or fail(f"git config {key} is not set")
+
+
+def parse_version(version):
+    """Splits 1.0.0-flake2 into the upstream version 1.0.0 and the release 2."""
+    match = re.fullmatch(r"(\d+(?:\.\d+)+)(?:-[a-z]*([1-9]\d*))?", version)
+    if not match:
+        fail(f"invalid version '{version}', expected e.g. 1.0.0 or 1.0.0-flake1")
+    return match[1], match[2] or "1"
+
+
+def read_notes(version):
+    """Returns the items of a version in CHANGELOG, None if it has no entry."""
+    items = None  # [indentation, text]
+    for line in (ROOT / "CHANGELOG").read_text("utf-8").splitlines():
+        heading = re.match(r"\t\* VERSION (\S+)", line)
+        if heading or re.match(r"\d{4}-\d{2}-\d{2} ", line):
+            if items is not None:
+                break
+            if heading and heading[1] == version:
+                items = []
+        elif items is not None and line.strip():
+            item = re.match(r"\t( *)\* +(.*)", line)
+            if item:
+                items.append([len(item[1]), item[2].strip()])
+            elif items:
+                items[-1][1] += " " + line.strip()
+    if items is None:
+        return None
+
+    notes = [text for i, (indent, text) in enumerate(items)
+             if i + 1 == len(items) or items[i + 1][0] <= indent]
+    return [n for n in notes if not re.search(r"[一-鿿]", n)] or notes
+
+
+def set_once(text, pattern, value, path):
+    """Replaces what follows the group `pattern` captures, up to the group 2."""
+    text, count = re.subn(pattern, lambda m: m[1] + value + m[2], text,
+                          flags=re.MULTILINE)
+    if count != 1:
+        fail(f"{path}: expected the version once, found it {count} times")
+    return text
+
+
+def add_entry(text, entry, start, is_same_version, path):
+    """Puts `entry` before all others, or in place of the one of this version."""
+    starts = [m for m in re.finditer(start, text, re.MULTILINE)]
+    if not starts:
+        fail(f"{path}: no changelog entries found")
+    begin = end = starts[0].start()
+    for i, match in enumerate(starts):
+        if is_same_version(match[1]):
+            if i > 0:
+                fail(f"{path}: there is an older entry for this version already")
+            end = starts[1].start() if len(starts) > 1 else len(text)
+    return text[:begin] + entry + "\n" + text[end:]
+
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1] in ("-h", "--help"):
+        print(__doc__.strip())
+        sys.exit(0 if len(sys.argv) == 2 else 1)
+
+    version = sys.argv[1]
+    upstream, release = parse_version(version)
+    # Debian keeps "flake1". RPM would sort it below "1", and Arch only allows
+    # numbers.
+    deb_version = version if "-" in version else f"{version}-1"
+    numeric_version = f"{upstream}-{release}"
+
+    source = version
+    notes = read_notes(source)
+    if notes is None:
+        source = upstream
+        notes = read_notes(source)
+    if not notes:
+        fail(f"CHANGELOG has no notes for VERSION {version}, please add them "
+             "first (see ./bump-version --help)")
+
+    author = f"{git_config('user.name')} <{git_config('user.email')}>"
+    now = datetime.datetime.now().astimezone()
+    rpm_date = email.utils.format_datetime(now).split()  # Sat, 12 Dec 2026 ...
+    rpm_date = f"{rpm_date[0][:3]} {rpm_date[2]} {now.day:02} {now.year}"
+
+    # Change nothing unless all of the files can be updated.
+    files = {}
+
+    def edit(path, function):
+        files[path] = function(files.get(path) or (ROOT / path).read_text("utf-8"))
+
+    current = re.match(r"\S+ \(([^)]+)\)", (ROOT / "debian/changelog").read_text("utf-8"))
+    current = current[1] if current else fail("debian/changelog: no version found")
+
+    edit("debian/changelog", lambda t: add_entry(
+        t,
+        f"husky-panel ({deb_version}) unstable; urgency=medium\n\n"
+        + "".join(f"  * {note}\n" for note in notes)
+        + f"\n -- {author}  {email.utils.format_datetime(now)}\n",
+        r"^husky-panel \(([^)]+)\)", lambda v: v == deb_version, "debian/changelog"))
+
+    spec = "fedora/husky-panel.spec"
+    edit(spec, lambda t: set_once(t, r"^(%global app_version +)\S+()$", upstream, spec))
+    edit(spec, lambda t: set_once(t, r"^(Release: +)[^%\s]+(%\{\?dist\})$", release, spec))
+    edit(spec, lambda t: add_entry(
+        t,
+        f"* {rpm_date} {author} - {numeric_version}\n"
+        + "".join(f"- {note.replace('%', '%%')}\n" for note in notes),
+        r"^\* \w{3} \w{3} +\d+ \d{4} .* - (\S+)$", lambda v: v == numeric_version, spec))
+
+    pkgbuild = "arch/PKGBUILD"
+    edit(pkgbuild, lambda t: set_once(t, r"^(pkgver=)\S+()$", upstream, pkgbuild))
+    edit(pkgbuild, lambda t: set_once(t, r"^(pkgrel=)\S+()$", release, pkgbuild))
+
+    edit("MODULE.bazel", lambda t: set_once(
+        t, r'^(    version = ")[^"]+(",)$', version, "MODULE.bazel"))
+    edit(".gitlab-ci.yml", lambda t: set_once(
+        t, r'^(  APP_VERSION: ")[^"]+(")$', upstream, ".gitlab-ci.yml"))
+
+    for path, text in files.items():
+        (ROOT / path).write_text(text, "utf-8")
+
+    def key(upstream_and_release):
+        return [int(n) for n in re.findall(r"\d+", "-".join(upstream_and_release))]
+
+    print(f"{current} -> {deb_version}, with {len(notes)} notes from "
+          f"'VERSION {source}' in CHANGELOG")
+    for path in files:
+        print(f"  {path}")
+    if key((upstream, release)) < key(parse_version(current)):
+        print(f"WARNING: {version} is older than {current}, package managers will "
+              "not offer it as an update.", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
