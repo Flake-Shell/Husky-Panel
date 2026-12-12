@@ -5,6 +5,7 @@
 	* main
 	  * Migrated build system to Bazel.
 	  * Added support for Ubuntu 26.04.
+	  * Auto creates release.
 
 2026-04-21  CharOfString <root@charofstring.cc>
 

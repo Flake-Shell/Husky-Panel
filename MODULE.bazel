@@ -2,7 +2,7 @@
 
 module(
     name = "husky_panel",
-    version = "1.0.3-flake1",
+    version = "1.0.3-flake2",
     bazel_compatibility = [">=9.0.0"],
 )
 
