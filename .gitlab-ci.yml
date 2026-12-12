@@ -70,8 +70,8 @@ build:rpm:fedora:
     expire_in: 30 days
 
   rules:
-    # Build only for release tags (GitLab Releases are always backed by a tag)
-    - if: $CI_COMMIT_TAG =~ /^v/
+    # Build for every tag (GitLab Releases are always backed by a tag)
+    - if: $CI_COMMIT_TAG
 
 build:rpm:fedora:aarch64:
   stage: build
@@ -117,8 +117,8 @@ build:rpm:fedora:aarch64:
     expire_in: 30 days
 
   rules:
-    # Build only for release tags (GitLab Releases are always backed by a tag)
-    - if: $CI_COMMIT_TAG =~ /^v/
+    # Build for every tag (GitLab Releases are always backed by a tag)
+    - if: $CI_COMMIT_TAG
 
 # ======================== Debian Build (.deb) ========================
 
@@ -147,8 +147,8 @@ build:deb:debian:
     expire_in: 30 days
 
   rules:
-    # Build only for release tags (GitLab Releases are always backed by a tag)
-    - if: $CI_COMMIT_TAG =~ /^v/
+    # Build for every tag (GitLab Releases are always backed by a tag)
+    - if: $CI_COMMIT_TAG
 
 build:deb:debian:arm64:
   stage: build
@@ -175,8 +175,8 @@ build:deb:debian:arm64:
     expire_in: 30 days
 
   rules:
-    # Build only for release tags (GitLab Releases are always backed by a tag)
-    - if: $CI_COMMIT_TAG =~ /^v/
+    # Build for every tag (GitLab Releases are always backed by a tag)
+    - if: $CI_COMMIT_TAG
 
 # ======================== Arch Build (zstd package) ========================
 build:pkg:arch:
@@ -218,8 +218,8 @@ build:pkg:arch:
       - arch-pkgs/
     expire_in: 30 days
   rules:
-    # Build only for release tags (GitLab Releases are always backed by a tag)
-    - if: $CI_COMMIT_TAG =~ /^v/
+    # Build for every tag (GitLab Releases are always backed by a tag)
+    - if: $CI_COMMIT_TAG
 
 build:pkg:arch:aarch64:
   stage: build
@@ -248,5 +248,5 @@ build:pkg:arch:aarch64:
       - arch-pkgs/
     expire_in: 30 days
   rules:
-    # Build only for release tags (GitLab Releases are always backed by a tag)
-    - if: $CI_COMMIT_TAG =~ /^v/
+    # Build for every tag (GitLab Releases are always backed by a tag)
+    - if: $CI_COMMIT_TAG

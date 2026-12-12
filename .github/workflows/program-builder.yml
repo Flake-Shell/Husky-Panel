@@ -14,10 +14,10 @@
 name: Program Builder
 
 on:
-  # Build only for release tags (every GitHub Release is backed by a tag,
-  # so this covers releases too). Use "Run workflow" for manual builds.
+  # Build for every tag, whatever its name (every GitHub Release is backed by a
+  # tag, so this covers releases too). Use "Run workflow" for manual builds.
   push:
-    tags: ["v*"]
+    tags: ["**"]
   workflow_dispatch:
 
 permissions:
@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@v7
 
       # Package managers ignore a new release that carries an old version.
-      - name: Compare packaging files with the tag
+      - name: Compare the versions of the packages
         run: |
           # 1.0.0-flake2 in debian/changelog is 1.0.0-2 for Fedora and Arch Linux.
           numeric() { sed -E 's/-[a-z]*([0-9]+)$/-\1/' <<< "$1"; }
@@ -49,14 +49,17 @@ jobs:
           arch="$(sed -n 's/^pkgver=//p' arch/PKGBUILD)-$(sed -n 's/^pkgrel=//p' arch/PKGBUILD)"
           echo "debian: $deb, fedora: $rpm, arch: $arch"
 
-          expected="$deb"
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            expected="${GITHUB_REF#refs/tags/v}"
-            [[ "$expected" == *-* ]] || expected+="-1"
-          fi
-          if [[ "$deb" != "$expected" || "$rpm" != "$(numeric "$expected")" || "$arch" != "$rpm" ]]; then
-            echo "::error::The packages are not at version $expected. Run ./bump-version before tagging."
+          if [[ "$rpm" != "$(numeric "$deb")" || "$arch" != "$rpm" ]]; then
+            echo "::error::The packages have different versions. Run ./bump-version to update all of them."
             exit 1
+          fi
+
+          # Tags may have any name, so this is only a hint.
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            tag="${GITHUB_REF#refs/tags/}"
+            if [[ "${tag#v}" != "$deb" && "${tag#v}-1" != "$deb" ]]; then
+              echo "::warning::Tag $tag builds packages of version $deb. Run ./bump-version before tagging if this is a new release."
+            fi
           fi
 
   # ======================== Debian & Ubuntu ========================
