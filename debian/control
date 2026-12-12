@@ -1,7 +1,7 @@
 Source: husky-panel
 Section: utils
 Priority: optional
-Maintainer: MarcusPy827 <marcus.peng.2005@gmail.com>
+Maintainer: CharOfString <root@charofstring.cc>
 Build-Depends: debhelper-compat (= 13),
  build-essential,
  pkg-config,
@@ -24,7 +24,7 @@ Build-Depends: debhelper-compat (= 13),
  libpulse-dev,
  libxcb1-dev
 Standards-Version: 4.6.2
-Homepage: https://github.com/MarcusPy827/Husky-Panel
+Homepage: https://github.com/Flake-Shell/Husky-Panel
 Rules-Requires-Root: no
 
 Package: husky-panel

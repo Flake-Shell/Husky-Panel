@@ -1,11 +1,11 @@
-# Maintainer: MarcusPy827 <https://github.com/MarcusPy827>
+# Maintainer: CharOfString <root@charofstring.cc>
 
 pkgname=husky-panel
 pkgver=1.0.1
 pkgrel=1
 pkgdesc="A monolithic bar for Linux desktop"
 arch=('x86_64' 'aarch64')
-url="https://github.com/MarcusPy827/Husky-Panel"
+url="https://github.com/Flake-Shell/Husky-Panel"
 license=('GPL-3.0-only')
 depends=(
     'qt6-base'
@@ -25,8 +25,7 @@ makedepends=(
     'libxkbcommon'
     'git'
 )
-# Build straight from this repository's source tree (the parent of the
-# directory holding this PKGBUILD) instead of downloading a remote tarball.
+
 source=()
 sha256sums=()
 

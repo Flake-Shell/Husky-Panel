@@ -10,7 +10,7 @@ Version:        %{app_version}
 Release:        1%{?dist}
 Summary:        A monolithic bar for Linux desktop
 License:        GPL-3.0-only
-URL:            https://github.com/MarcusPy827/Husky-Panel
+URL:            https://github.com/Flake-Shell/Husky-Panel
 
 Source0:        %{app_name}-%{app_version}.tar.gz
 
