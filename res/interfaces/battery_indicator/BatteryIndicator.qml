@@ -32,6 +32,8 @@ Rectangle {
   readonly property color stateHover: Theme.status_bar_state_layer_hover
   readonly property color statePressed: Theme.status_bar_state_layer_pressed
 
+  readonly property bool hasBattery: BatteryHandler.has_builtin_battery  // qmllint disable unqualified
+
   readonly property string perfIcon: {
     var p = BatteryHandler.performance_profile  // qmllint disable unqualified
     if (p === "Performance") return "speed"
@@ -112,6 +114,7 @@ Rectangle {
 
     Text {
       text: BatteryHandler.battery_icon  // qmllint disable unqualified
+      visible: root.hasBattery
       color: Theme.status_bar_surface_fg  // qmllint disable unqualified
       font.pixelSize: 24
       font.family: "Material Symbols Rounded"
@@ -120,7 +123,7 @@ Rectangle {
     Text {
       text: "bolt"
       leftPadding: 8
-      visible: BatteryHandler.is_charging  // qmllint disable unqualified
+      visible: root.hasBattery && BatteryHandler.is_charging  // qmllint disable unqualified
       color: Theme.status_bar_surface_fg  // qmllint disable unqualified
       font.pixelSize: 14
       font.family: "Material Symbols Rounded"
@@ -128,8 +131,7 @@ Rectangle {
 
     Text {
       text: root.perfIcon
-      leftPadding: 4
-      visible: !BatteryHandler.has_builtin_battery  // qmllint disable unqualified
+      visible: !root.hasBattery
       color: Theme.status_bar_surface_fg  // qmllint disable unqualified
       font.pixelSize: 18
       font.family: "Material Symbols Rounded"

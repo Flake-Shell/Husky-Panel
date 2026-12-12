@@ -80,8 +80,10 @@ bool BatteryInfo::HasBuiltinBattery() {
     QDBusInterface dev(DBUS_UPOWER_SERVICE, path.path(),
       DBUS_UPOWER_DEVICE_INTERFACE, QDBusConnection::systemBus());
     if (!dev.isValid()) continue;
+    // Hide battery info for desktop units.
     if (dev.property("Type").toInt() == 2 &&
-        dev.property("PowerSupply").toBool()) {
+        dev.property("PowerSupply").toBool() &&
+        dev.property("IsPresent").toBool()) {
       return true;
     }
   }
@@ -102,7 +104,8 @@ QVariantList BatteryInfo::GetBuiltinBatteries() {
       DBUS_UPOWER_DEVICE_INTERFACE, QDBusConnection::systemBus());
     if (!dev.isValid()) continue;
     if (dev.property("Type").toInt() != 2 ||
-        !dev.property("PowerSupply").toBool()) {
+        !dev.property("PowerSupply").toBool() ||
+        !dev.property("IsPresent").toBool()) {
       continue;
     }
 
