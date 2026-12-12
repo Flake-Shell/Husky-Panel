@@ -163,7 +163,10 @@ Item {
                 : Theme.surface_container_high  // qmllint disable unqualified
               border.width: btSwitch.checked ? 0 : 2
               border.color: Theme.surface_variant_fg // qmllint disable unqualified
-              Behavior on color        { ColorAnimation { duration: 200; easing.type: Easing.OutCubic } }
+              Behavior on color {
+                enabled: !Theme.is_transitioning // qmllint disable unqualified
+                ColorAnimation { duration: 200; easing.type: Easing.OutCubic }
+              }
               Behavior on border.width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
             }
 
@@ -173,7 +176,10 @@ Item {
               x: btSwitch.handleCenterX - 20
               color: btSwitch.stateLayerColor
               Behavior on x     { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-              Behavior on color { ColorAnimation  { duration: 150; easing.type: Easing.OutCubic } }
+              Behavior on color {
+                enabled: !Theme.is_transitioning // qmllint disable unqualified
+                ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
+              }
             }
 
             Rectangle {
@@ -185,7 +191,10 @@ Item {
               color: btSwitch.handleColor
               Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
               Behavior on x     { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-              Behavior on color { ColorAnimation  { duration: 200; easing.type: Easing.OutCubic } }
+              Behavior on color {
+                enabled: !Theme.is_transitioning // qmllint disable unqualified
+                ColorAnimation { duration: 200; easing.type: Easing.OutCubic }
+              }
             }
 
             MouseArea {
@@ -218,7 +227,10 @@ Item {
                   ? Qt.rgba(Theme.primary.r, Theme.primary.g, // qmllint disable unqualified
                             Theme.primary.b, 0.08)            // qmllint disable unqualified
                   : "transparent"
-              Behavior on color { ColorAnimation { duration: 150 } }
+              Behavior on color {
+                enabled: !Theme.is_transitioning // qmllint disable unqualified
+                ColorAnimation { duration: 150 }
+              }
             }
 
             Canvas {
@@ -370,7 +382,10 @@ Item {
                   ? Theme.secondary_container // qmllint disable unqualified
                   : Theme.surface_container   // qmllint disable unqualified
 
-              Behavior on color { ColorAnimation { duration: 200 } }
+              Behavior on color {
+                enabled: !Theme.is_transitioning // qmllint disable unqualified
+                ColorAnimation { duration: 200 }
+              }
 
               RowLayout {
                 id: deviceRow
@@ -392,7 +407,10 @@ Item {
                       ? Theme.secondary_container_fg // qmllint disable unqualified
                       : Theme.surface_variant_fg     // qmllint disable unqualified
                   verticalAlignment: Text.AlignVCenter
-                  Behavior on color { ColorAnimation { duration: 200 } }
+                  Behavior on color {
+                    enabled: !Theme.is_transitioning // qmllint disable unqualified
+                    ColorAnimation { duration: 200 }
+                  }
                 }
 
                 // Name w/ status
@@ -410,7 +428,10 @@ Item {
                       : deviceDelegate.isConnecting
                         ? Theme.secondary_container_fg // qmllint disable unqualified
                         : Theme.surface_variant_fg     // qmllint disable unqualified
-                    Behavior on color { ColorAnimation { duration: 200 } }
+                    Behavior on color {
+                      enabled: !Theme.is_transitioning // qmllint disable unqualified
+                      ColorAnimation { duration: 200 }
+                    }
                   }
 
                   Text {
@@ -427,7 +448,10 @@ Item {
                       : deviceDelegate.isConnecting
                         ? Theme.secondary            // qmllint disable unqualified
                         : Theme.surface_variant_fg   // qmllint disable unqualified
-                    Behavior on color { ColorAnimation { duration: 200 } }
+                    Behavior on color {
+                      enabled: !Theme.is_transitioning // qmllint disable unqualified
+                      ColorAnimation { duration: 200 }
+                    }
                   }
                 }
 
@@ -528,7 +552,10 @@ Item {
                           : BluetoothTranslator.Tr("Connect")
                     font.pixelSize: 13
                     color: actionBtn.btnTextColor
-                    Behavior on color { ColorAnimation { duration: 200 } }
+                    Behavior on color {
+                      enabled: !Theme.is_transitioning // qmllint disable unqualified
+                      ColorAnimation { duration: 200 }
+                    }
                   }
 
                   MouseArea {

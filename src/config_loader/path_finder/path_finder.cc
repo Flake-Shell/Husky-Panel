@@ -121,5 +121,20 @@ QString PathFinder::GetTrayExpandingIconConfigPath() {
   return target;
 }
 
+
+/**
+ * @brief Gets the path for the theme configuration file.
+ *
+ * @note This function relies on @c QStandardPaths::writableLocation.
+ * @note The file may NOT exist, it is created when the theme is first changed.
+ * @note The program crashes if the config directory failed to create.
+ * @see @c GetConfigBaseDir().
+ * @return (QString) The path for the theme configuration file.
+ */
+
+QString PathFinder::GetThemeConfigPath() {
+  return GetConfigBaseDir() + "theme.conf";
+}
+
 }  // namespace loader
 }  // namespace panel

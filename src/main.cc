@@ -58,6 +58,7 @@
 #include "src/components/bluetooth/bluetooth_handler.h"
 #include "src/components/network_control/network_control_handler.h"
 #include "src/theme_loader/quick_theme_provider.h"
+#include "src/theme_loader/theme_dbus_service.h"
 #include "src/translation_loader/translation_loader.h"
 #include "src/utils/misc/misc.h"
 #include "src/utils/xdg_icon_handler/xdg_icon_handler.h"
@@ -91,6 +92,7 @@ void InjectEngineContext(QGuiApplication& application,
   LOG(INFO) << absl::StrCat("Initializing QML scheme provider...");
   auto* theme = new panel::loader::QuickThemeProvider(&application);
   target.rootContext()->setContextProperty("Theme", theme);
+  new panel::loader::ThemeDBusService(theme, &application);
   LOG(INFO) << absl::StrCat("Successfully injected QML theme provider.");
 
   LOG(INFO) << absl::StrCat("Initializing translator via the class \"",

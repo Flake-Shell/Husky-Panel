@@ -57,7 +57,10 @@ Item {
       : Theme.surface_container_high // qmllint disable unqualified
     border.width: root.checked ? 0 : 2
     border.color: Theme.surface_variant_fg // qmllint disable unqualified
-    Behavior on color        { ColorAnimation { duration: 200; easing.type: Easing.OutCubic } }
+    Behavior on color {
+      enabled: !Theme.is_transitioning // qmllint disable unqualified
+      ColorAnimation { duration: 200; easing.type: Easing.OutCubic }
+    }
     Behavior on border.width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
   }
 
@@ -68,7 +71,10 @@ Item {
     x: root.handleCenterX - 20
     color: root.stateLayerColor
     Behavior on x     { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-    Behavior on color { ColorAnimation  { duration: 150; easing.type: Easing.OutCubic } }
+    Behavior on color {
+      enabled: !Theme.is_transitioning // qmllint disable unqualified
+      ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
+    }
   }
 
   // Handle
@@ -79,7 +85,10 @@ Item {
     color: root.handleColor
     Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
     Behavior on x     { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-    Behavior on color { ColorAnimation  { duration: 200; easing.type: Easing.OutCubic } }
+    Behavior on color {
+      enabled: !Theme.is_transitioning // qmllint disable unqualified
+      ColorAnimation { duration: 200; easing.type: Easing.OutCubic }
+    }
   }
 
   MouseArea {

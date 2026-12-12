@@ -188,5 +188,30 @@ TEST(ColorPaletteWrapperTest, SchemeTypeDetectTest) {
   EXPECT_EQ(scheme_type_tonal_spot_gen, scheme_type_tonal_spot_ground_truth);
 }
 
+TEST(ColorPaletteWrapperTest, SchemeTypeIdRoundTripTest) {
+  const QStringList ids = utils::ColorPaletteWrapper::GetSchemeTypeIds();
+  EXPECT_EQ(ids.size(), 9);
+  for (const QString& id : ids) {
+    utils::ColorSchemeType type;
+    ASSERT_TRUE(utils::ColorPaletteWrapper::ParseSchemeType(id, &type));
+    EXPECT_EQ(utils::ColorPaletteWrapper::GetSchemeTypeId(type), id);
+  }
+}
+
+TEST(ColorPaletteWrapperTest, SchemeTypeIdSpellingTest) {
+  utils::ColorSchemeType type = utils::ColorSchemeType::kTonalSpot;
+  for (const char* id : {"fruit-salad", "fruit_salad", "FruitSalad",
+      "scheme-fruit-salad", " fruit-salad "}) {
+    type = utils::ColorSchemeType::kTonalSpot;
+    EXPECT_TRUE(utils::ColorPaletteWrapper::ParseSchemeType(id, &type));
+    EXPECT_EQ(type, utils::ColorSchemeType::kFruitSalad);
+  }
+
+  for (const char* id : {"", "tonal", "nope"}) {
+    EXPECT_FALSE(utils::ColorPaletteWrapper::ParseSchemeType(id, &type));
+    EXPECT_EQ(type, utils::ColorSchemeType::kFruitSalad);
+  }
+}
+
 }  // namespace eval
 }  // namespace panel

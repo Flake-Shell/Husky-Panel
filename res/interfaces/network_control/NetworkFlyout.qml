@@ -170,7 +170,10 @@ Item {
                       : Theme.surface_variant_fg // qmllint disable unqualified
                     font.pixelSize: 14
                     font.weight: tabItem.active ? Font.Medium : Font.Normal
-                    Behavior on color { ColorAnimation { duration: 200 } }
+                    Behavior on color {
+                      enabled: !Theme.is_transitioning // qmllint disable unqualified
+                      ColorAnimation { duration: 200 }
+                    }
                   }
 
                   MouseArea {

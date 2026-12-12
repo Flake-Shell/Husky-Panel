@@ -1,0 +1,16 @@
+load("//bazel:qt.bzl", "qt_cc_library")
+
+package(default_visibility = ["//src:__subpackages__"])
+
+qt_cc_library(
+    name = "theme",
+    srcs = ["theme_config_handler.cc"],
+    hdrs = ["theme_config_handler.h"],
+    deps = [
+        "//src/config_loader/path_finder",
+        "//src/utils/color_palette_wrapper",
+        "@abseil-cpp//absl/log",
+        "@abseil-cpp//absl/strings",
+        "@system_deps//:qt_widgets",
+    ],
+)

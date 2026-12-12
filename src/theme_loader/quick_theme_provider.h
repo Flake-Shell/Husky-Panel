@@ -20,8 +20,13 @@
 
 #include <QObject>
 #include <QColor>
+#include <QList>
+#include <QMap>
+#include <QString>
+#include <QVariantAnimation>
 
 #include "lib/3rdparty/material-color-utilities/cpp/dynamiccolor/dynamic_scheme.h"
+#include "src/utils/color_palette_wrapper/color_palette_wrapper.h"
 
 namespace panel {
 namespace loader {
@@ -96,11 +101,23 @@ class QuickThemeProvider : public QObject {
     READ GetSecondary
     NOTIFY SchemeUpdated)
 
+  // True while the colors change to those of another theme. Color animations
+  // of single items would lag behind then, so they have to be disabled.
+  Q_PROPERTY(bool is_transitioning
+    READ IsTransitioning
+    NOTIFY TransitioningChanged)
+
  public:
   explicit QuickThemeProvider(QObject* parent = nullptr);
   ~QuickThemeProvider();
 
   void RefreshTheme();
+  bool SetTheme(const QColor& accent_color, utils::ColorSchemeType type);
+  QColor GetAccentColor() const;
+  QColor GetSeedColor() const;
+  utils::ColorSchemeType GetSchemeType() const;
+  QMap<QString, QColor> GetColors() const;
+  bool IsTransitioning() const;
   const QColor GetStatusBarBg();
   const QColor GetStatusBarPrimary();
   const QColor GetStatusBarSurfaceFg();
@@ -125,6 +142,10 @@ class QuickThemeProvider : public QObject {
   const QColor GetSecondary();
 
  private:
+  QColor accent_color_;  // Invalid when following the system
+  QColor seed_color_;  // The one in use
+  utils::ColorSchemeType scheme_type_ = utils::ColorSchemeType::kTonalSpot;
+
   QColor status_bar_bg_;
   QColor status_bar_primary_;
   QColor status_bar_surface_fg_;
@@ -148,12 +169,30 @@ class QuickThemeProvider : public QObject {
   QColor on_error_container_;
   QColor secondary_;
 
+  // What the colors above change from and to, in the order of kColors
+  struct ColorEntry {
+    const char* name;
+    QColor QuickThemeProvider::* color;
+  };
+  static const ColorEntry kColors[];
+  QList<QColor> transition_from_;
+  QList<QColor> transition_to_;
+  QVariantAnimation transition_;
+  bool is_transitioning_ = false;
+
+  QList<QColor> GetCurrentColors() const;
+  void ShowTransition(qreal progress);
+  void SetTransitioning(bool is_transitioning);
   void WriteScheme(const material_color_utilities::DynamicScheme & scheme);
   int WriteSchemeForStatusBar(
     const material_color_utilities::DynamicScheme & scheme);
 
  signals:
+  // The colors shown changed. Emitted for every frame of a transition.
   void SchemeUpdated();
+  // The theme changed. Emitted once, when the transition to it starts.
+  void ThemeChanged();
+  void TransitioningChanged();
 };
 
 }  // namespace loader

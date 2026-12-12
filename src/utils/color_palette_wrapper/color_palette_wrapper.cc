@@ -28,6 +28,7 @@
 #include "src/utils/color_palette_wrapper/color_palette_wrapper.h"
 
 #include "lib/3rdparty/material-color-utilities/cpp/dynamiccolor/dynamic_scheme.h"
+#include "lib/3rdparty/material-color-utilities/cpp/scheme/scheme_content.h"
 #include "lib/3rdparty/material-color-utilities/cpp/scheme/scheme_expressive.h"
 #include "lib/3rdparty/material-color-utilities/cpp/scheme/scheme_fidelity.h"
 #include "lib/3rdparty/material-color-utilities/cpp/scheme/scheme_fruit_salad.h"
@@ -39,6 +40,37 @@
 
 namespace panel {
 namespace utils {
+
+namespace {
+
+struct SchemeTypeId {
+  ColorSchemeType type;
+  const char* id;
+};
+
+// The names used in the config file and over D-Bus, the default one first
+constexpr SchemeTypeId kSchemeTypeIds[] = {
+  {ColorSchemeType::kTonalSpot, "tonal-spot"},
+  {ColorSchemeType::kContent, "content"},
+  {ColorSchemeType::kVibrant, "vibrant"},
+  {ColorSchemeType::kExpressive, "expressive"},
+  {ColorSchemeType::kFidelity, "fidelity"},
+  {ColorSchemeType::kFruitSalad, "fruit-salad"},
+  {ColorSchemeType::kMonochrome, "monochrome"},
+  {ColorSchemeType::kNeutral, "neutral"},
+  {ColorSchemeType::kRainbow, "rainbow"},
+};
+
+// Strips everything in which the accepted spellings of a name may differ
+QString GetSchemeTypeKey(const QString& id) {
+  QString key = id.trimmed().toLower();
+  if (key.startsWith("scheme-")) {
+    key = key.mid(7);
+  }
+  return key.remove('-').remove('_');
+}
+
+}  // namespace
 
 QColor ColorPaletteWrapper::GetSystemHighlightColor() {
   LOG(INFO) << absl::StrCat("Now fetching system highlight color...");
@@ -138,6 +170,10 @@ std::unique_ptr<material_color_utilities::DynamicScheme>
   material_color_utilities::Hct hct(argb);
 
   switch (type) {
+    case ColorSchemeType::kContent: {
+      return std::make_unique<material_color_utilities::SchemeContent>(
+        hct, is_dark, contrast_level);
+    }
     case ColorSchemeType::kExpressive: {
       return std::make_unique<material_color_utilities::SchemeExpressive>(
         hct, is_dark, contrast_level);
@@ -182,6 +218,9 @@ std::unique_ptr<material_color_utilities::DynamicScheme>
 
 QString ColorPaletteWrapper::GetTypeName(ColorSchemeType type) {
   switch (type) {
+    case ColorSchemeType::kContent: {
+      return "ColorSchemeType::kContent";
+    }
     case ColorSchemeType::kExpressive: {
       return "ColorSchemeType::kExpressive";
     }
@@ -211,6 +250,35 @@ QString ColorPaletteWrapper::GetTypeName(ColorSchemeType type) {
   LOG(ERROR) << "Unknown ColorSchemeType: " << static_cast<int>(type)
     << ", you may want to check your code.";
   return "Unknown";
+}
+
+QStringList ColorPaletteWrapper::GetSchemeTypeIds() {
+  QStringList result;
+  for (const SchemeTypeId& entry : kSchemeTypeIds) {
+    result.append(entry.id);
+  }
+  return result;
+}
+
+QString ColorPaletteWrapper::GetSchemeTypeId(ColorSchemeType type) {
+  for (const SchemeTypeId& entry : kSchemeTypeIds) {
+    if (entry.type == type) {
+      return entry.id;
+    }
+  }
+  return kSchemeTypeIds[0].id;
+}
+
+bool ColorPaletteWrapper::ParseSchemeType(const QString& id,
+    ColorSchemeType* type) {
+  const QString key = GetSchemeTypeKey(id);
+  for (const SchemeTypeId& entry : kSchemeTypeIds) {
+    if (GetSchemeTypeKey(entry.id) == key) {
+      *type = entry.type;
+      return true;
+    }
+  }
+  return false;
 }
 
 bool ColorPaletteWrapper::IsDark() {

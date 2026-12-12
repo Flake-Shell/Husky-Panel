@@ -34,6 +34,7 @@ class PathFinder {
   /* ---------- Files ---------- */
   static QString GetTrayConfigPath();
   static QString GetTrayExpandingIconConfigPath();
+  static QString GetThemeConfigPath();
 };
 
 }  // namespace loader

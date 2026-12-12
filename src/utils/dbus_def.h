@@ -117,4 +117,9 @@
 #define DBUS_BLUEZ_ADAPTER_INTERFACE "org.bluez.Adapter1"
 #define DBUS_BLUEZ_DEVICE_INTERFACE "org.bluez.Device1"
 
+// Husky Panel's own interfaces
+#define DBUS_PANEL_SERVICE "cc.charofstring.HuskyPanel"
+#define DBUS_PANEL_THEME_PATH "/cc/charofstring/HuskyPanel/Theme"
+#define DBUS_PANEL_THEME_INTERFACE "cc.charofstring.HuskyPanel.Theme"
+
 #endif  // SRC_UTILS_DBUS_DEF_H_

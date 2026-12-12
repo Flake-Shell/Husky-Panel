@@ -17,11 +17,14 @@
 
 #include <memory>
 
+#include <QEasingCurve>
+
 #include "absl/log/log.h"
 #include "absl/log/check.h"
 #include "absl/strings/str_format.h"
 #include "absl/strings/str_cat.h"
 
+#include "src/config_loader/theme/theme_config_handler.h"
 #include "src/theme_loader/quick_theme_provider.h"
 #include "src/utils/color_palette_wrapper/color_palette_wrapper.h"
 #include "src/utils/colors/colors.h"
@@ -29,8 +32,63 @@
 namespace panel {
 namespace loader {
 
+namespace {
+
+constexpr int kTransitionDuration = 600;
+
+QColor MixColors(const QColor& from, const QColor& to, qreal progress) {
+  const auto mix = [progress](float a, float b) {
+    return static_cast<float>(a + (b - a) * progress);
+  };
+  return QColor::fromRgbF(mix(from.redF(), to.redF()),
+    mix(from.greenF(), to.greenF()), mix(from.blueF(), to.blueF()),
+    mix(from.alphaF(), to.alphaF()));
+}
+
+}  // namespace
+
+// All colors by their names in QML. One that is missing here does not change
+// smoothly, and is not listed over D-Bus.
+const QuickThemeProvider::ColorEntry QuickThemeProvider::kColors[] = {
+  {"status_bar_bg", &QuickThemeProvider::status_bar_bg_},
+  {"status_bar_primary", &QuickThemeProvider::status_bar_primary_},
+  {"status_bar_surface_fg", &QuickThemeProvider::status_bar_surface_fg_},
+  {"status_bar_state_layer_hover", &QuickThemeProvider::status_bar_state_layer_hover_},
+  {"status_bar_state_layer_pressed", &QuickThemeProvider::status_bar_state_layer_pressed_},
+  {"primary", &QuickThemeProvider::primary_},
+  {"surface_container", &QuickThemeProvider::surface_container_},
+  {"surface_fg", &QuickThemeProvider::surface_fg_},
+  {"state_layer_hover", &QuickThemeProvider::state_layer_hover_},
+  {"state_layer_pressed", &QuickThemeProvider::state_layer_pressed_},
+  {"surface_bg", &QuickThemeProvider::surface_bg_},
+  {"surface_container_low", &QuickThemeProvider::surface_container_low_},
+  {"surface_variant_fg", &QuickThemeProvider::surface_variant_fg_},
+  {"primary_container", &QuickThemeProvider::primary_container_},
+  {"secondary_container", &QuickThemeProvider::secondary_container_},
+  {"secondary_container_fg", &QuickThemeProvider::secondary_container_fg_},
+  {"surface_container_lowest", &QuickThemeProvider::surface_container_lowest_},
+  {"surface_container_high", &QuickThemeProvider::surface_container_high_},
+  {"error", &QuickThemeProvider::error_},
+  {"error_container", &QuickThemeProvider::error_container_},
+  {"on_error_container", &QuickThemeProvider::on_error_container_},
+  {"secondary", &QuickThemeProvider::secondary_},
+};
+
 QuickThemeProvider::QuickThemeProvider(QObject* parent) : QObject(parent) {
   LOG(INFO) << absl::StrCat("QuickThemeProvider constructer invoked!!");
+  const ThemeConfig config = ThemeConfigHandler::GetThemeConfig();
+  accent_color_ = config.accent_color;
+  scheme_type_ = config.scheme_type;
+
+  transition_.setStartValue(0.0);
+  transition_.setEndValue(1.0);
+  transition_.setDuration(kTransitionDuration);
+  transition_.setEasingCurve(QEasingCurve::InOutCubic);
+  connect(&transition_, &QVariantAnimation::valueChanged, this,
+    [this](const QVariant& value) { ShowTransition(value.toReal()); });
+  connect(&transition_, &QVariantAnimation::finished, this,
+    [this]() { SetTransitioning(false); });
+
   RefreshTheme();
 }
 
@@ -38,21 +96,33 @@ QuickThemeProvider::~QuickThemeProvider() {
   LOG(INFO) << absl::StrCat("QuickThemeProvider destructor invoked!!");
 }
 
+/**
+ * @brief Generates the colors again, and changes to them smoothly.
+ *
+ * @note A transition that is still running is continued from the colors that
+ *       are visible at the moment.
+ * @return void
+ */
+
 void QuickThemeProvider::RefreshTheme() {
+  transition_.stop();
+  const bool is_first = transition_to_.isEmpty();
+  transition_from_ = GetCurrentColors();
+
   LOG(INFO) << absl::StrCat("Now refreshing palette for QML...");
-  QColor highlight_color_raw =
+  seed_color_ = accent_color_.isValid() ? accent_color_ :
     utils::ColorPaletteWrapper::GetSystemHighlightColor();
-  QString highlight_color = highlight_color_raw.name();
+  QString seed_color = seed_color_.name();
   bool is_dark = utils::ColorPaletteWrapper::IsDark();
 
   std::unique_ptr<material_color_utilities::DynamicScheme> scheme_gen =
     utils::ColorPaletteWrapper::GenScheme(
-      highlight_color, utils::ColorSchemeType::kTonalSpot, is_dark);
+      seed_color, scheme_type_, is_dark);
 
   if (!is_dark) {
     std::unique_ptr<material_color_utilities::DynamicScheme> temp_dark_scheme =
       utils::ColorPaletteWrapper::GenScheme(
-        highlight_color, utils::ColorSchemeType::kTonalSpot, true);
+        seed_color, scheme_type_, true);
     if (WriteSchemeForStatusBar(*temp_dark_scheme) == 0) {
       WriteScheme(*scheme_gen);
     }
@@ -61,6 +131,95 @@ void QuickThemeProvider::RefreshTheme() {
       WriteScheme(*scheme_gen);
     }
   }
+  transition_to_ = GetCurrentColors();
+
+  if (is_first) {
+    emit SchemeUpdated();
+  } else {
+    SetTransitioning(true);
+    ShowTransition(0.0);
+    transition_.start();
+  }
+  emit ThemeChanged();
+}
+
+QList<QColor> QuickThemeProvider::GetCurrentColors() const {
+  QList<QColor> result;
+  for (const ColorEntry& entry : kColors) {
+    result.append(this->*entry.color);
+  }
+  return result;
+}
+
+void QuickThemeProvider::ShowTransition(qreal progress) {
+  qsizetype i = 0;
+  for (const ColorEntry& entry : kColors) {
+    this->*entry.color =
+      MixColors(transition_from_[i], transition_to_[i], progress);
+    ++i;
+  }
+  emit SchemeUpdated();
+}
+
+
+void QuickThemeProvider::SetTransitioning(bool is_transitioning) {
+  if (is_transitioning_ != is_transitioning) {
+    is_transitioning_ = is_transitioning;
+    emit TransitioningChanged();
+  }
+}
+
+bool QuickThemeProvider::IsTransitioning() const {
+  return is_transitioning_;
+}
+
+
+/**
+ * @brief Gets the colors of the theme, regardless of a running transition.
+ *
+ * @return (QMap<QString, QColor>) The colors by their names in QML.
+ */
+
+QMap<QString, QColor> QuickThemeProvider::GetColors() const {
+  QMap<QString, QColor> result;
+  qsizetype i = 0;
+  for (const ColorEntry& entry : kColors) {
+    result.insert(entry.name, transition_to_[i++]);
+  }
+  return result;
+}
+
+/**
+ * @brief Changes the colors of the panel, and saves the choice.
+ *
+ * @param accent_color (const QColor &) The color to generate all the others
+ *        from. An invalid one follows the highlight color of the system.
+ * @param type (utils::ColorSchemeType) How to generate them.
+ * @return (bool) False if it could not be saved. Nothing is changed then.
+ */
+
+bool QuickThemeProvider::SetTheme(const QColor& accent_color,
+    utils::ColorSchemeType type) {
+  if (!ThemeConfigHandler::SetThemeConfig({accent_color, type})) {
+    return false;
+  }
+
+  accent_color_ = accent_color;
+  scheme_type_ = type;
+  RefreshTheme();
+  return true;
+}
+
+QColor QuickThemeProvider::GetAccentColor() const {
+  return accent_color_;
+}
+
+QColor QuickThemeProvider::GetSeedColor() const {
+  return seed_color_;
+}
+
+utils::ColorSchemeType QuickThemeProvider::GetSchemeType() const {
+  return scheme_type_;
 }
 
 void QuickThemeProvider::WriteScheme(const
@@ -104,8 +263,6 @@ void QuickThemeProvider::WriteScheme(const
     scheme.GetOnErrorContainer()));
   secondary_ = QColor(utils::ColorPaletteWrapper::Argb2Hex(
     scheme.GetSecondary()));
-
-  emit SchemeUpdated();
 }
 
 int QuickThemeProvider::WriteSchemeForStatusBar(const

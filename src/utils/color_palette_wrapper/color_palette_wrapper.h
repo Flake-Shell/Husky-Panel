@@ -20,6 +20,7 @@
 #include <QColor>
 #include <QMap>
 #include <QString>
+#include <QStringList>
 
 #include "lib/3rdparty/material-color-utilities/cpp/palettes/core.h"
 #include "lib/3rdparty/material-color-utilities/cpp/palettes/tones.h"
@@ -29,6 +30,7 @@ namespace panel {
 namespace utils {
 
 enum class ColorSchemeType {
+  kContent,
   kExpressive,
   kFidelity,
   kFruitSalad,
@@ -50,6 +52,9 @@ class ColorPaletteWrapper {
     const QString& primary_hex, ColorSchemeType type, bool is_dark = false,
     double contrast_level = 0.0);
   static QString GetTypeName(ColorSchemeType type);
+  static QStringList GetSchemeTypeIds();
+  static QString GetSchemeTypeId(ColorSchemeType type);
+  static bool ParseSchemeType(const QString& id, ColorSchemeType* type);
   static bool IsDark();
 };
 
