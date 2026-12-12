@@ -1,5 +1,5 @@
 %global app_name    husky-panel
-%global app_version 1.0.3
+%global app_version 1.0.4
 
 # Bazel compiles in a sandbox, so rpmbuild cannot collect the sources for the
 # debugsource package and would fail on it being empty.
@@ -7,7 +7,7 @@
 
 Name:           %{app_name}
 Version:        %{app_version}
-Release:        2%{?dist}
+Release:        1%{?dist}
 Summary:        A monolithic bar for Linux desktop
 License:        GPL-3.0-only
 URL:            https://github.com/Flake-Shell/Husky-Panel
@@ -62,6 +62,12 @@ Plasma 6 / KWin.
 %{_datadir}/kwin/scripts/marcus-app-bridge/
 
 %changelog
+* Sat Dec 12 2026 CharOfString <root@charofstring.cc> - 1.0.4-1
+- Fixed the issue of freezing when BlueZ does not exist.
+- Hide battery icon if battery is not available.
+- Enhanced status bar UI.
+- Added D-Bus for accent color changing.
+
 * Sat Dec 12 2026 CharOfString <root@charofstring.cc> - 1.0.3-2
 - Auto creates release.
 

@@ -1,5 +1,15 @@
 2026-12-12  CharOfString <root@charofstring.cc>
 
+	* VERSION 1.0.4
+
+	* main
+	  * Fixed the issue of freezing when BlueZ does not exist.
+	  * Hide battery icon if battery is not available.
+	  * Enhanced status bar UI.
+	  * Added D-Bus for accent color changing.
+
+2026-12-12  CharOfString <root@charofstring.cc>
+
 	* VERSION 1.0.3
 
 	* main
