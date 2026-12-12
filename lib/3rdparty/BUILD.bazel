@@ -1,0 +1,330 @@
+# Vendored libraries that do not ship BUILD files of their own.
+#
+# Everything is declared here rather than next to the sources, so that the
+# vendored trees stay identical to upstream. abseil-cpp and gtest do have BUILD
+# files and are regular modules, see MODULE.bazel.
+
+load("@bazel_skylib//rules:expand_template.bzl", "expand_template")
+load("@bazel_skylib//rules:write_file.bzl", "write_file")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@system_deps//:features.bzl", "HAS_LAYER_SHELL_QT")
+load("//bazel:forwarding_headers.bzl", "forwarding_headers")
+load(
+    "//bazel:qt.bzl",
+    "qt_cc_library",
+    "qt_dbus_adaptor",
+    "qt_wayland_client_library",
+)
+
+package(default_visibility = ["//visibility:private"])
+
+# ---------- material-color-utilities ----------
+
+cc_library(
+    name = "material_color_utilities",
+    srcs = glob(
+        ["material-color-utilities/cpp/**/*.cc"],
+        exclude = ["material-color-utilities/cpp/**/*_test.cc"],
+    ),
+    hdrs = glob(["material-color-utilities/cpp/**/*.h"]),
+    copts = [
+        # Some headers lack the include for std::optional.
+        "-include",
+        "optional",
+        # abs() is used in place of std::abs().
+        "-Wno-absolute-value",
+    ],
+    includes = ["material-color-utilities"],
+    visibility = ["//src:__subpackages__"],
+    deps = [
+        "@abseil-cpp//absl/container:flat_hash_map",
+        "@abseil-cpp//absl/strings",
+        "@abseil-cpp//absl/strings:str_format",
+    ],
+)
+
+# ---------- dbusmenu-lxqt ----------
+
+# The panel always includes the importer through its vendored path, regardless
+# of which library it is linked to.
+alias(
+    name = "dbusmenu",
+    actual = select({
+        "//bazel:dbusmenu_vendored": ":dbusmenu_vendored",
+        "//conditions:default": ":dbusmenu_system",
+    }),
+    visibility = ["//src:__subpackages__"],
+)
+
+cc_library(
+    name = "dbusmenu_system",
+    hdrs = ["libdbusmenu/src/dbusmenuimporter.h"],
+    tags = ["manual"],
+    deps = [
+        "@system_deps//:dbusmenu_lxqt",
+        "@system_deps//:qt_widgets",
+    ],
+)
+
+expand_template(
+    name = "dbusmenu_version",
+    out = "libdbusmenu/src/dbusmenu_version.h",
+    substitutions = {
+        # Keep in sync with libdbusmenu/CMakeLists.txt.
+        "@dbusmenu_lxqt_VERSION_MAJOR@": "0",
+        "@dbusmenu_lxqt_VERSION_MINOR@": "3",
+        "@dbusmenu_lxqt_VERSION_PATCH@": "0",
+    },
+    template = "libdbusmenu/src/dbusmenu_version.h.in",
+)
+
+qt_dbus_adaptor(
+    name = "dbusmenu_adaptor",
+    basename = "libdbusmenu/src/dbusmenuadaptor",
+    interface = "libdbusmenu/src/com.canonical.dbusmenu.xml",
+    parent_class = "DBusMenuExporterDBus",
+    parent_header = "libdbusmenu/src/dbusmenuexporterdbus_p.h",
+)
+
+filegroup(
+    name = "dbusmenu_adaptor_hdrs",
+    srcs = [":dbusmenu_adaptor"],
+    output_group = "hdrs",
+)
+
+filegroup(
+    name = "dbusmenu_adaptor_srcs",
+    srcs = [":dbusmenu_adaptor"],
+    output_group = "srcs",
+)
+
+qt_cc_library(
+    name = "dbusmenu_vendored",
+    srcs = glob(["libdbusmenu/src/*.cpp"]) + [":dbusmenu_adaptor_srcs"],
+    hdrs = [
+        "libdbusmenu/src/dbusmenu_export.h",
+        "libdbusmenu/src/dbusmenuexporterprivate_p.h",
+        "libdbusmenu/src/dbusmenushortcut_p.h",
+        "libdbusmenu/src/dbusmenutypes_p.h",
+        "libdbusmenu/src/debug_p.h",
+        "libdbusmenu/src/utils_p.h",
+        ":dbusmenu_adaptor_hdrs",
+        ":dbusmenu_version",
+    ],
+    includes = ["libdbusmenu/src"],
+    textual_moc_hdrs = [
+        "libdbusmenu/src/dbusmenu_p.h",
+        "libdbusmenu/src/dbusmenuexporter.h",
+        "libdbusmenu/src/dbusmenuexporterdbus_p.h",
+        "libdbusmenu/src/dbusmenuimporter.h",
+    ],
+    deps = [
+        "@system_deps//:qt_dbus",
+        "@system_deps//:qt_widgets",
+    ],
+)
+
+# ---------- layer-shell-qt ----------
+
+alias(
+    name = "layer_shell_qt",
+    actual = select({
+        "//bazel:layer_shell_qt_auto": "@system_deps//:layer_shell_qt" if HAS_LAYER_SHELL_QT else ":layer_shell_qt_vendored",
+        "//bazel:layer_shell_qt_vendored": ":layer_shell_qt_vendored",
+        "//conditions:default": "@system_deps//:layer_shell_qt",
+    }),
+    visibility = ["//src:__subpackages__"],
+)
+
+# Stands in for ecm_generate_export_header(). Only static builds are supported.
+write_file(
+    name = "layer_shell_qt_export",
+    out = "_layer_shell_qt/layershellqt_export.h",
+    content = [
+        "#ifndef LAYERSHELLQT_EXPORT_H",
+        "#define LAYERSHELLQT_EXPORT_H",
+        "",
+        "#define LAYERSHELLQT_EXPORT",
+        "#define LAYERSHELLQTINTERFACE_DEPRECATED",
+        "#define LAYERSHELLQTINTERFACE_DEPRECATED_EXPORT",
+        "#define LAYERSHELLQTINTERFACE_DEPRECATED_VERSION(major, minor, text)",
+        "#define LAYERSHELLQTINTERFACE_ENABLE_DEPRECATED_SINCE(major, minor) 1",
+        "#define LAYERSHELLQTINTERFACE_BUILD_DEPRECATED_SINCE(major, minor) 1",
+        "",
+        "#endif  // LAYERSHELLQT_EXPORT_H",
+        "",
+    ],
+)
+
+# Stand in for ecm_qt_declare_logging_category().
+write_file(
+    name = "layer_shell_qt_logging_h",
+    out = "_layer_shell_qt/layershellqt_logging.h",
+    content = [
+        "#ifndef LAYERSHELLQT_LOGGING_H",
+        "#define LAYERSHELLQT_LOGGING_H",
+        "",
+        "#include <QLoggingCategory>",
+        "",
+        "Q_DECLARE_LOGGING_CATEGORY(LAYERSHELLQT)",
+        "",
+        "#endif  // LAYERSHELLQT_LOGGING_H",
+        "",
+    ],
+)
+
+write_file(
+    name = "layer_shell_qt_logging_cpp",
+    out = "_layer_shell_qt/layershellqt_logging.cpp",
+    content = [
+        "#include \"layershellqt_logging.h\"",
+        "",
+        "Q_LOGGING_CATEGORY(LAYERSHELLQT, \"layershellqt\", QtInfoMsg)",
+        "",
+    ],
+)
+
+[
+    qt_wayland_client_library(
+        name = name,
+        protocol = protocol,
+        tags = ["manual"],
+    )
+    for name, protocol in {
+        "wlr_layer_shell_protocol": "layer-shell-qt/src/wlr-layer-shell-unstable-v1.xml",
+        "xdg_activation_protocol": "@system_deps//:protocols/xdg-activation-v1.xml",
+        "xdg_shell_protocol": "@system_deps//:protocols/xdg-shell.xml",
+    }.items()
+]
+
+qt_cc_library(
+    name = "layer_shell_qt_vendored",
+    srcs = [
+        "layer-shell-qt/src/interfaces/shell.cpp",
+        "layer-shell-qt/src/interfaces/window.cpp",
+        "layer-shell-qt/src/qwaylandlayershellintegration.cpp",
+        "layer-shell-qt/src/qwaylandlayersurface.cpp",
+        "layer-shell-qt/src/qwaylandxdgactivationv1.cpp",
+        ":layer_shell_qt_logging_cpp",
+    ],
+    hdrs = [
+        "layer-shell-qt/src/interfaces/shell.h",
+        "layer-shell-qt/src/interfaces/window.h",
+        "layer-shell-qt/src/qwaylandlayershellintegration_p.h",
+        "layer-shell-qt/src/qwaylandlayersurface_p.h",
+        ":layer_shell_qt_export",
+        ":layer_shell_qt_logging_h",
+    ],
+    copts = ["-std=c++20"],
+    # Tells the panel to include the vendored headers.
+    defines = ["HUSKY_USE_VENDORED_LAYERSHELLQT"],
+    includes = [
+        "_layer_shell_qt",
+        "layer-shell-qt/src",
+    ],
+    tags = ["manual"],
+    textual_moc_hdrs = ["layer-shell-qt/src/qwaylandxdgactivationv1_p.h"],
+    deps = [
+        ":wlr_layer_shell_protocol",
+        ":xdg_activation_protocol",
+        ":xdg_shell_protocol",
+        "@system_deps//:qt_gui_private",
+        "@system_deps//:qt_wayland_client_private",
+        "@system_deps//:wayland_client",
+        "@system_deps//:xkbcommon",
+    ],
+)
+
+# ---------- QWindowKit ----------
+
+# Stands in for qmsetup's qm_generate_config().
+write_file(
+    name = "qwk_config",
+    out = "_qwindowkit/QWKCore/qwkconfig.h",
+    content = [
+        "#ifndef QWKCONFIG_H",
+        "#define QWKCONFIG_H",
+        "",
+        "#define QWINDOWKIT_FORCE_QT_WINDOW_CONTEXT -1",
+        "#define QWINDOWKIT_ENABLE_STYLE_AGENT 1",
+        "#define QWINDOWKIT_ENABLE_WINDOWS_SYSTEM_BORDERS 1",
+        "",
+        "#endif  // QWKCONFIG_H",
+        "",
+    ],
+)
+
+# Stand in for qmsetup's qm_sync_include().
+forwarding_headers(
+    name = "qwk_core_include",
+    hdrs = glob(["qwindowkit/src/core/**/*.h"]),
+    prefix = "_qwindowkit/QWKCore",
+)
+
+forwarding_headers(
+    name = "qwk_quick_include",
+    hdrs = glob(["qwindowkit/src/quick/*.h"]),
+    prefix = "_qwindowkit/QWKQuick",
+)
+
+qt_cc_library(
+    name = "qwk_core",
+    srcs = glob(
+        ["qwindowkit/src/core/**/*.cpp"],
+        exclude = [
+            "qwindowkit/src/core/contexts/win32windowcontext.cpp",
+            "qwindowkit/src/core/qwindowkit_windows.cpp",
+            "qwindowkit/src/core/style/styleagent_win.cpp",
+        ],
+    ),
+    hdrs = glob(
+        ["qwindowkit/src/core/**/*.h"],
+        exclude = [
+            "qwindowkit/src/core/contexts/cocoawindowcontext_p.h",
+            "qwindowkit/src/core/contexts/win32windowcontext_p.h",
+            "qwindowkit/src/core/qwindowkit_windows.h",
+            "qwindowkit/src/core/shared/qwkwindowsextra_p.h",
+            "qwindowkit/src/core/shared/windows10borderhandler_p.h",
+        ],
+    ),
+    defines = ["QWK_CORE_STATIC"],
+    includes = [
+        "_qwindowkit",
+        "qwindowkit/src/core",
+        "qwindowkit/src/core/contexts",
+        "qwindowkit/src/core/kernel",
+        "qwindowkit/src/core/shared",
+        "qwindowkit/src/core/style",
+    ],
+    local_defines = ["QWK_CORE_LIBRARY"],
+    textual_hdrs = [
+        ":qwk_config",
+        ":qwk_core_include",
+    ],
+    deps = [
+        "@system_deps//:qt_core_private",
+        "@system_deps//:qt_gui_private",
+    ],
+)
+
+qt_cc_library(
+    name = "qwk_quick",
+    srcs = [
+        "qwindowkit/src/quick/quickitemdelegate.cpp",
+        "qwindowkit/src/quick/quickwindowagent.cpp",
+        "qwindowkit/src/quick/qwkquickglobal.cpp",
+    ],
+    hdrs = glob(["qwindowkit/src/quick/*.h"]),
+    defines = ["QWK_QUICK_STATIC"],
+    includes = [
+        "_qwindowkit",
+        "qwindowkit/src/quick",
+    ],
+    local_defines = ["QWK_QUICK_LIBRARY"],
+    textual_hdrs = [":qwk_quick_include"],
+    visibility = ["//src:__subpackages__"],
+    deps = [
+        ":qwk_core",
+        "@system_deps//:qt_quick_private",
+    ],
+)

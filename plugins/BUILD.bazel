@@ -1,0 +1,5 @@
+filegroup(
+    name = "kwin_app_bridge",
+    srcs = ["kde/app-bridge/metadata.json"] + glob(["kde/app-bridge/contents/**"]),
+    visibility = ["//:__pkg__"],
+)

@@ -1,11 +1,16 @@
 #!/usr/bin/make -f
 %:
-	dh $@ --buildsystem=cmake
+	dh $@
 
 override_dh_auto_configure:
-	dh_auto_configure -- \
-		-DCMAKE_BUILD_TYPE=Release \
-		-DINSTALL_KWIN_PLUGIN=ON \
-		-DDEBIAN_PRESET=ON
+
+override_dh_auto_build:
+	./scripts/package_build.sh --config=debian
+
+override_dh_auto_install:
+	./scripts/install.sh --destdir debian/husky-panel --prefix /usr
 
 override_dh_auto_test:
+
+override_dh_auto_clean:
+	rm -f bazel-bin bazel-out bazel-testlogs bazel-$(notdir $(CURDIR))

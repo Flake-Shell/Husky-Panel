@@ -1,0 +1,238 @@
+# ---------------------------------------------------------------
+# GitHub Actions — Build and verify packages
+#
+#   Debian 13, Ubuntu 26.04   .deb
+#   Fedora 45                 .rpm
+#   Arch Linux                .pkg.tar.zst
+#
+# Each of them for amd64 and aarch64. Packages are NOT interchangeable between
+# distros, not even the .deb ones: the panel uses private APIs of Qt, which ties
+# it to the exact Qt version it was built with (6.8 on Debian 13, 6.10 on Ubuntu
+# 26.04).
+# ---------------------------------------------------------------
+
+name: Program Builder
+
+on:
+  # Build only for release tags (every GitHub Release is backed by a tag,
+  # so this covers releases too). Use "Run workflow" for manual builds.
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Containers use sh by default.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # ======================== Version check ========================
+
+  check-version:
+    name: Check version
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      # Package managers ignore a new release that carries an old version.
+      - name: Compare packaging files with the tag
+        run: |
+          deb=$(sed -n '1s/^[^(]*(\([^)-]*\).*/\1/p' debian/changelog)
+          rpm=$(awk '/^%global app_version/ {print $3; exit}' fedora/husky-panel.spec)
+          arch=$(sed -n 's/^pkgver=//p' arch/PKGBUILD)
+          echo "debian: $deb, fedora: $rpm, arch: $arch"
+
+          expected="$deb"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            expected="${GITHUB_REF#refs/tags/v}"
+          fi
+          for version in "$deb" "$rpm" "$arch"; do
+            if [[ "$version" != "$expected" ]]; then
+              echo "::error::Expected version $expected in debian/changelog, fedora/husky-panel.spec and arch/PKGBUILD, found $version."
+              exit 1
+            fi
+          done
+
+  # ======================== Debian & Ubuntu ========================
+
+  deb:
+    name: ${{ matrix.distro }} [${{ matrix.arch }}]
+    needs: check-version
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [debian-13, ubuntu-26.04]
+        arch: [amd64, aarch64]
+        include:
+          - distro: debian-13
+            image: debian:trixie
+            suffix: +deb13
+          - distro: ubuntu-26.04
+            image: ubuntu:26.04
+            suffix: +ubuntu26.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install base tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential ca-certificates curl git
+
+      - uses: actions/checkout@v7
+
+      # Package names differ between Debian 13 and Ubuntu 26.04. debian/control
+      # lists alternatives where needed, so it is the only place to maintain.
+      - name: Install build dependencies
+        run: |
+          apt-get build-dep -y --no-install-recommends ./
+          ./scripts/install_bazelisk.sh
+
+      - name: Build package
+        env:
+          SUFFIX: ${{ matrix.suffix }}
+        run: |
+          sed -i "1s/)/${SUFFIX})/" debian/changelog
+          dpkg-buildpackage -us -uc -b
+          mkdir -p dist
+          mv ../husky-panel_*.deb dist/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: husky-panel-${{ matrix.distro }}-${{ matrix.arch }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  # ======================== Fedora ========================
+
+  rpm:
+    name: fedora-45 [${{ matrix.arch }}]
+    needs: check-version
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    container: fedora:45
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, aarch64]
+    steps:
+      - name: Install base tools
+        run: dnf install -y curl dnf5-plugins git rpm-build
+
+      - uses: actions/checkout@v7
+
+      - name: Install build dependencies
+        run: |
+          dnf builddep -y fedora/husky-panel.spec
+          ./scripts/install_bazelisk.sh
+
+      - name: Build package
+        run: |
+          git config --global --add safe.directory "$PWD"
+          version=$(awk '/^%global app_version/ {print $3; exit}' fedora/husky-panel.spec)
+          topdir="$PWD/rpmbuild"
+          mkdir -p "$topdir/SOURCES" dist
+          git archive --format=tar.gz --prefix="husky-panel-${version}/" \
+            -o "$topdir/SOURCES/husky-panel-${version}.tar.gz" HEAD
+          rpmbuild --define "_topdir $topdir" -bb fedora/husky-panel.spec
+          mv "$topdir"/RPMS/*/husky-panel-"${version}"-*.rpm dist/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: husky-panel-fedora-45-${{ matrix.arch }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  # ======================== Arch Linux ========================
+
+  arch:
+    name: archlinux [${{ matrix.arch }}]
+    needs: check-version
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    # The official image is only available for amd64.
+    container: ${{ matrix.arch == 'aarch64' && 'menci/archlinuxarm:base' || 'archlinux:latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, aarch64]
+    steps:
+      - name: Disable pacman sandbox
+        if: matrix.arch == 'aarch64'
+        run: sed -i '/^\[options\]/a DisableSandbox' /etc/pacman.conf
+
+      - name: Install base tools
+        run: pacman -Syu --noconfirm --needed base-devel git
+
+      - uses: actions/checkout@v7
+
+      # makepkg refuses to run as root, and installs the build dependencies
+      # through sudo.
+      - name: Build package
+        run: |
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+          chown -R builder:builder .
+          (cd arch && runuser -u builder -- \
+            env HOME=/home/builder PKGEXT=.pkg.tar.zst \
+            makepkg --syncdeps --cleanbuild --noconfirm)
+          mkdir -p dist
+          mv arch/husky-panel-[0-9]*.pkg.tar.zst dist/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: husky-panel-archlinux-${{ matrix.arch }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  # ======================== Verification ========================
+
+  # Install every package in a pristine container, where none of the build
+  # dependencies can hide a missing or an impossible runtime dependency.
+  verify:
+    name: Verify ${{ matrix.distro }} [${{ matrix.arch }}]
+    needs: [check-version, deb, rpm, arch]
+    # One failing distro should not hide the results of the others.
+    if: ${{ !cancelled() && needs.check-version.result == 'success' }}
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [debian-13, ubuntu-26.04, fedora-45, archlinux]
+        arch: [amd64, aarch64]
+        include:
+          - distro: debian-13
+            image: debian:trixie
+          - distro: ubuntu-26.04
+            image: ubuntu:26.04
+          - distro: fedora-45
+            image: fedora:45
+          - distro: archlinux
+            arch: amd64
+            image: archlinux:latest
+          - distro: archlinux
+            arch: aarch64
+            image: menci/archlinuxarm:base
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Disable pacman sandbox
+        if: matrix.distro == 'archlinux' && matrix.arch == 'aarch64'
+        run: sed -i '/^\[options\]/a DisableSandbox' /etc/pacman.conf
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: husky-panel-${{ matrix.distro }}-${{ matrix.arch }}
+          path: dist
+
+      - name: Install and start the panel
+        run: ./scripts/verify_package.sh dist/husky-panel[-_][0-9]*

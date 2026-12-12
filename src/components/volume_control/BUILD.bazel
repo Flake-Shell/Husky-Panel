@@ -1,0 +1,13 @@
+load("//bazel:qt.bzl", "qt_cc_library")
+
+package(default_visibility = ["//src:__subpackages__"])
+
+qt_cc_library(
+    name = "volume_control",
+    srcs = ["volume_control_handler.cc"],
+    hdrs = ["volume_control_handler.h"],
+    deps = [
+        "//src/info_server/volume_control",
+        "@system_deps//:qt_core",
+    ],
+)

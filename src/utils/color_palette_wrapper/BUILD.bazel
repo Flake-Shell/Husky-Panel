@@ -1,0 +1,32 @@
+load("//bazel:qt.bzl", "qt_cc_library", "qt_cc_test")
+
+package(default_visibility = ["//src:__subpackages__"])
+
+qt_cc_library(
+    name = "color_palette_wrapper",
+    srcs = ["color_palette_wrapper.cc"],
+    hdrs = ["color_palette_wrapper.h"],
+    deps = [
+        "//lib/3rdparty:material_color_utilities",
+        "@abseil-cpp//absl/log",
+        "@abseil-cpp//absl/log:check",
+        "@abseil-cpp//absl/strings",
+        "@abseil-cpp//absl/strings:str_format",
+        "@system_deps//:qt_widgets",
+    ],
+)
+
+qt_cc_test(
+    name = "color_palette_wrapper_test",
+    srcs = ["color_palette_wrapper_test.cc"],
+    deps = [
+        ":color_palette_wrapper",
+        "//lib/3rdparty:material_color_utilities",
+        "@abseil-cpp//absl/log",
+        "@abseil-cpp//absl/log:check",
+        "@abseil-cpp//absl/strings",
+        "@abseil-cpp//absl/strings:str_format",
+        "@googletest//:gtest_main",
+        "@system_deps//:qt_core",
+    ],
+)

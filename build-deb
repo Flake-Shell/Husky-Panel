@@ -21,7 +21,8 @@
 # 通常无需逐项目改脚本：
 #   - 构建依赖：从 debian/control 的 Build-Depends 自动安装（apt build-dep），不再手写包名；
 #   - 包名/产物名：从 debian/changelog 自动取得，清理时据此删除上级目录的产物；
-#   - 构建系统（cmake/meson/…）：由 debian/rules 决定，脚本不关心。
+#   - 构建系统（Bazel）：由 debian/rules 调用。Debian/Ubuntu 没有打包 Bazel，
+#     请先运行 sudo ./scripts/install_bazelisk.sh。
 #
 # 用法: ./build-deb <选项>
 #
@@ -120,6 +121,10 @@ check_toolchains() {
     # dpkg-buildpackage / dpkg-parsechangelog 均来自 dpkg-dev
     if ! is_cmd_exists "dpkg-buildpackage"; then
         missing_tools+=("dpkg-dev")
+    fi
+    if ! is_cmd_exists "bazel"; then
+        echo "缺少 bazel，请先运行: sudo ./scripts/install_bazelisk.sh"
+        exit 1
     fi
     # apt-get build-dep 用于自动装构建依赖
     if ! is_cmd_exists "apt-get"; then

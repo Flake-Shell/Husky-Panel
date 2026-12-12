@@ -1,0 +1,24 @@
+load("//bazel:qt.bzl", "qt_cc_library")
+
+package(default_visibility = ["//src:__subpackages__"])
+
+qt_cc_library(
+    name = "layer_shell_helper",
+    srcs = [
+        "layer_shell_helper.cc",
+        "xorg_panel_helper.cc",
+    ],
+    hdrs = [
+        "layer_shell_helper.h",
+        "xorg_panel_helper.h",
+    ],
+    deps = [
+        "//lib/3rdparty:layer_shell_qt",
+        "@abseil-cpp//absl/log",
+        "@abseil-cpp//absl/log:check",
+        "@abseil-cpp//absl/strings",
+        "@abseil-cpp//absl/strings:str_format",
+        "@system_deps//:qt_quick",
+        "@system_deps//:xcb",
+    ],
+)

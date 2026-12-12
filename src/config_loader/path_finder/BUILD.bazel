@@ -1,0 +1,16 @@
+load("//bazel:qt.bzl", "qt_cc_library")
+
+package(default_visibility = ["//src:__subpackages__"])
+
+qt_cc_library(
+    name = "path_finder",
+    srcs = ["path_finder.cc"],
+    hdrs = ["path_finder.h"],
+    deps = [
+        "@abseil-cpp//absl/log",
+        "@abseil-cpp//absl/log:check",
+        "@abseil-cpp//absl/strings",
+        "@abseil-cpp//absl/strings:str_format",
+        "@system_deps//:qt_core",
+    ],
+)

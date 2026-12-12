@@ -27,3 +27,8 @@ arch/*.tar.gz
 
 # Notes
 private/*
+
+# Bazel
+/bazel-*
+/.bazelrc.user
+/compile_commands.json

@@ -1,0 +1,23 @@
+load("//bazel:qt.bzl", "qt_cc_library")
+
+package(default_visibility = ["//src:__subpackages__"])
+
+qt_cc_library(
+    name = "app_drawer",
+    srcs = [
+        "app_info_wrapper.cc",
+        "app_launcher.cc",
+    ],
+    hdrs = [
+        "app_info_wrapper.h",
+        "app_launcher.h",
+    ],
+    deps = [
+        "//src/info_server/application_info",
+        "@abseil-cpp//absl/log",
+        "@abseil-cpp//absl/strings",
+        "@abseil-cpp//absl/strings:str_format",
+        "@system_deps//:kf6_service",
+        "@system_deps//:qt_core",
+    ],
+)

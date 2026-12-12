@@ -1,0 +1,15 @@
+load("//bazel:qt.bzl", "qt_cc_library")
+
+package(default_visibility = ["//src:__subpackages__"])
+
+qt_cc_library(
+    name = "battery_indicator",
+    srcs = ["battery_indicator.cc"],
+    hdrs = ["battery_indicator.h"],
+    deps = [
+        "//src/info_server/battery_info",
+        "@abseil-cpp//absl/log",
+        "@abseil-cpp//absl/strings",
+        "@system_deps//:qt_core",
+    ],
+)

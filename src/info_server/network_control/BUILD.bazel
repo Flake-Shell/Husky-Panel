@@ -1,0 +1,16 @@
+load("//bazel:qt.bzl", "qt_cc_library")
+
+package(default_visibility = ["//src:__subpackages__"])
+
+qt_cc_library(
+    name = "network_control",
+    srcs = ["network_control.cc"],
+    hdrs = ["network_control.h"],
+    deps = [
+        "//src/utils:dbus_def",
+        "@abseil-cpp//absl/log",
+        "@abseil-cpp//absl/strings",
+        "@abseil-cpp//absl/strings:str_format",
+        "@system_deps//:qt_dbus",
+    ],
+)

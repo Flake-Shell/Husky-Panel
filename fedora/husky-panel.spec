@@ -1,6 +1,10 @@
 %global app_name    husky-panel
 %global app_version 1.0.1
 
+# Bazel compiles in a sandbox, so rpmbuild cannot collect the sources for the
+# debugsource package and would fail on it being empty.
+%undefine _debugsource_packages
+
 Name:           %{app_name}
 Version:        %{app_version}
 Release:        1%{?dist}
@@ -10,7 +14,6 @@ URL:            https://github.com/MarcusPy827/Husky-Panel
 
 Source0:        %{app_name}-%{app_version}.tar.gz
 
-BuildRequires:  cmake >= 3.16
 BuildRequires:  gcc-c++
 BuildRequires:  pkgconfig(wayland-client)
 BuildRequires:  pkgconfig(wayland-protocols)
@@ -18,16 +21,15 @@ BuildRequires:  pkgconfig(xkbcommon)
 BuildRequires:  qt6-qtbase-devel
 BuildRequires:  qt6-qtbase-private-devel
 BuildRequires:  qt6-qtwayland-devel
-BuildRequires:  qt6-qttools-devel
+BuildRequires:  qt6-qtdeclarative-devel
 BuildRequires:  layer-shell-qt-devel
 BuildRequires:  libdbusmenu-lxqt-devel
 BuildRequires:  kf6-kservice-devel
-BuildRequires:  extra-cmake-modules
 BuildRequires:  pkgconfig(libpulse)
 BuildRequires:  pkgconfig(gio-2.0)
-
-# Optional: enables XCB/X11 session support
-# BuildRequires:  libxcb-devel
+BuildRequires:  pkgconfig(xcb)
+# Bazel is needed as well, but not packaged by Fedora. Install Bazelisk with
+# scripts/install_bazelisk.sh.
 
 Requires:       qt6-qtbase
 Requires:       qt6-qtdeclarative
@@ -47,11 +49,11 @@ Plasma 6 / KWin.
 %autosetup -n %{app_name}-%{app_version}
 
 %build
-%cmake -DCMAKE_BUILD_TYPE=Release -DINSTALL_KWIN_PLUGIN=ON
-%cmake_build
+%set_build_flags
+./scripts/package_build.sh
 
 %install
-%cmake_install
+./scripts/install.sh --destdir %{buildroot} --prefix %{_prefix}
 
 %files
 %license COPYING

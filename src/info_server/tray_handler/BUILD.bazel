@@ -1,0 +1,20 @@
+load("//bazel:qt.bzl", "qt_cc_library")
+
+package(default_visibility = ["//src:__subpackages__"])
+
+qt_cc_library(
+    name = "tray_handler",
+    srcs = ["tray_handler.cc"],
+    hdrs = [
+        "tray_def.h",
+        "tray_handler.h",
+    ],
+    deps = [
+        "//src/utils:dbus_def",
+        "@abseil-cpp//absl/log",
+        "@abseil-cpp//absl/log:check",
+        "@abseil-cpp//absl/strings",
+        "@abseil-cpp//absl/strings:str_format",
+        "@system_deps//:qt_dbus",
+    ],
+)

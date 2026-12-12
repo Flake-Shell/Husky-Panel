@@ -1,0 +1,4 @@
+# Only read by Bazelisk. A .bazelversion file is avoided on purpose: the bazel
+# wrapper shipped by distros (e.g. Arch) refuses to run unless that exact
+# version is installed. The supported range is declared in MODULE.bazel.
+USE_BAZEL_VERSION=9.3.3

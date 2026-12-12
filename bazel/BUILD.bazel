@@ -1,0 +1,48 @@
+load("@bazel_skylib//rules:common_settings.bzl", "string_flag")
+
+package(default_visibility = ["//visibility:public"])
+
+# ---------- Build settings ----------
+# Usually set through `--config=vendored` or `--config=debian`, see .bazelrc.
+
+# Where dbusmenu-lxqt comes from.
+string_flag(
+    name = "dbusmenu",
+    build_setting_default = "system",
+    values = [
+        "system",
+        "vendored",
+    ],
+)
+
+config_setting(
+    name = "dbusmenu_vendored",
+    flag_values = {":dbusmenu": "vendored"},
+)
+
+# Where layer-shell-qt comes from. "auto" prefers the system library and falls
+# back to the vendored one if there is no Qt 6 build (>= 6) installed.
+string_flag(
+    name = "layer_shell_qt",
+    build_setting_default = "system",
+    values = [
+        "auto",
+        "system",
+        "vendored",
+    ],
+)
+
+config_setting(
+    name = "layer_shell_qt_auto",
+    flag_values = {":layer_shell_qt": "auto"},
+)
+
+config_setting(
+    name = "layer_shell_qt_vendored",
+    flag_values = {":layer_shell_qt": "vendored"},
+)
+
+config_setting(
+    name = "opt",
+    values = {"compilation_mode": "opt"},
+)

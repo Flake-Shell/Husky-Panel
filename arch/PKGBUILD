@@ -16,18 +16,14 @@ depends=(
     'libdbusmenu-lxqt'
     'libpulse'
     'glib2'
+    'libxcb'
 )
 makedepends=(
-    'cmake'
-    'extra-cmake-modules'
-    'qt6-tools'
+    'bazel' # Provided by bazelisk on Arch Linux ARM.
     'wayland'
     'wayland-protocols'
     'libxkbcommon'
     'git'
-)
-optdepends=(
-    'libxcb: X11/Xorg session support'
 )
 # Build straight from this repository's source tree (the parent of the
 # directory holding this PKGBUILD) instead of downloading a remote tarball.
@@ -39,14 +35,10 @@ _srcroot() {
 }
 
 build() {
-    cmake -B build -S "$(_srcroot)" \
-        -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_INSTALL_PREFIX=/usr \
-        -DINSTALL_KWIN_PLUGIN=ON
-    cmake --build build
+    "$(_srcroot)/scripts/package_build.sh"
 }
 
 package() {
-    DESTDIR="$pkgdir" cmake --install build
+    "$(_srcroot)/scripts/install.sh" --destdir "$pkgdir" --prefix /usr
     install -Dm644 "$(_srcroot)/COPYING" "$pkgdir/usr/share/licenses/$pkgname/COPYING"
 }

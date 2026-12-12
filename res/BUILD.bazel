@@ -1,0 +1,13 @@
+load("//bazel:qt.bzl", "qt_resource_library")
+
+qt_resource_library(
+    name = "resources",
+    data = glob([
+        "HuskyPanel/*",
+        "fonts/**/*.ttf",
+        "interfaces/**",
+        "translations/*",
+    ]),
+    qrc = "resources.qrc",
+    visibility = ["//src:__pkg__"],
+)

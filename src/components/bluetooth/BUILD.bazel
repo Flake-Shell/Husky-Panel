@@ -1,0 +1,15 @@
+load("//bazel:qt.bzl", "qt_cc_library")
+
+package(default_visibility = ["//src:__subpackages__"])
+
+qt_cc_library(
+    name = "bluetooth",
+    srcs = ["bluetooth_handler.cc"],
+    hdrs = ["bluetooth_handler.h"],
+    deps = [
+        "//src/info_server/bluetooth",
+        "@abseil-cpp//absl/log",
+        "@abseil-cpp//absl/strings",
+        "@system_deps//:qt_core",
+    ],
+)

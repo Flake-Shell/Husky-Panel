@@ -1,0 +1,15 @@
+load("//bazel:qt.bzl", "qt_cc_library")
+
+package(default_visibility = ["//src:__subpackages__"])
+
+qt_cc_library(
+    name = "network_control",
+    srcs = ["network_control_handler.cc"],
+    hdrs = ["network_control_handler.h"],
+    deps = [
+        "//src/info_server/network_control",
+        "@abseil-cpp//absl/log",
+        "@abseil-cpp//absl/strings",
+        "@system_deps//:qt_core",
+    ],
+)

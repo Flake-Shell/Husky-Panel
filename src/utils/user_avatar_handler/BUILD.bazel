@@ -1,0 +1,18 @@
+load("//bazel:qt.bzl", "qt_cc_library")
+
+package(default_visibility = ["//src:__subpackages__"])
+
+qt_cc_library(
+    name = "user_avatar_handler",
+    srcs = ["user_avatar_handler.cc"],
+    hdrs = ["user_avatar_handler.h"],
+    deps = [
+        "//src/info_server/user_info",
+        "//src/utils/misc",
+        "@abseil-cpp//absl/log",
+        "@abseil-cpp//absl/log:check",
+        "@abseil-cpp//absl/strings",
+        "@abseil-cpp//absl/strings:str_format",
+        "@system_deps//:qt_quick",
+    ],
+)

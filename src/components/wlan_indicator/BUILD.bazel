@@ -1,0 +1,15 @@
+load("//bazel:qt.bzl", "qt_cc_library")
+
+package(default_visibility = ["//src:__subpackages__"])
+
+qt_cc_library(
+    name = "wlan_indicator",
+    srcs = ["wlan_indicator.cc"],
+    hdrs = ["wlan_indicator.h"],
+    deps = [
+        "//src/info_server/wlan_info",
+        "@abseil-cpp//absl/log",
+        "@abseil-cpp//absl/strings",
+        "@system_deps//:qt_core",
+    ],
+)

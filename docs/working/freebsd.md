@@ -1,5 +1,7 @@
 # FreeBSD (EXPERIMENTAL)
 
+> ⚠️ The Bazel build has NOT been tested on FreeBSD yet.
+
 - FreeBSD 14.0+
 - KDE Plasma 6 桌面环境
 - Qt 6.5+
@@ -7,48 +9,35 @@
 
 ```sh
 sudo pkg install \
-    cmake \
+    bash \
+    bazel \
     pkgconf \
     wayland \
     wayland-protocols \
     libxkbcommon \
+    libxcb \
     qt6-base \
+    qt6-declarative \
     qt6-wayland \
-    qt6-tools \
-    kf6-extra-cmake-modules \
     kf6-kservice \
     layer-shell-qt6 \
     libdbusmenu-lxqt
-```
-
-```sh
-sudo pkg install libxcb
 ```
 
 ### (If use system lib)
 ```sh
 git clone <repo-url>
 cd husky-panel
-
-mkdir build && cd build
-cmake -DCMAKE_BUILD_TYPE=Release ..
-cmake --build . -- -j$(sysctl -n hw.ncpu)
+bazel build -c opt //:husky-panel
 ```
 
 ### (If use vendored)
 ```sh
-chmod a+x ./scripts/configure_ecm.sh
-./scripts/configure_ecm.sh
-```
-
-```sh
-mkdir build && cd build
-cmake -DCMAKE_BUILD_TYPE=Release -DUSE_VENDORED_LIBS=ON ..
-cmake --build . -- -j$(sysctl -n hw.ncpu)
+bazel build -c opt --config=vendored //:husky-panel
 ```
 
 ### Install
 
 ```sh
-sudo cmake --install .
+bazel run -c opt //:install -- --sudo
 ```

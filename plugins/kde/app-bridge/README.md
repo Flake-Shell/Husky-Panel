@@ -15,9 +15,9 @@ Plasma 6 is **REQUIRED** and Plasma 5 is **UNSUPPORTED**!!
 此脚本**需要Plasma 6**，**不支持Plasma5**！！
 
 ## Installation | 安装
-This plugin is installed automatically when you run `sudo cmake --install .` from the project build directory. It is controlled by the `INSTALL_KWIN_PLUGIN` CMake option (ON by default).
+This plugin is installed along with the panel when you run `bazel run -c opt //:install -- --sudo` from the project root. Append `--no-kwin-plugin` to skip it.
 
-此插件会在项目构建目录下运行 `sudo cmake --install .` 时自动安装，由 `INSTALL_KWIN_PLUGIN` CMake 选项控制（默认开启）。
+在项目根目录下运行 `bazel run -c opt //:install -- --sudo` 时，此插件会随面板一起安装。追加 `--no-kwin-plugin` 可跳过安装。
 
 After installation, navigate to *KDE Settings*, search "*KWin*", and enable the script named "*Husky-Panel App Bridge*" in the *KWin Script* section. You may need to restart KWin or log out and back in.
 

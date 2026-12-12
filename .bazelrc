@@ -1,0 +1,30 @@
+# ---------- Language & ABI ----------
+build --cxxopt=-std=c++17 --host_cxxopt=-std=c++17
+
+# Qt is built with -reduce-relocations, so everything linking it must be PIC.
+build --force_pic
+
+# Bazel prefers gold if it is installed, which is deprecated and drops the ELF
+# property that Qt relies on to avoid copy relocations. bfd does not support
+# --start-lib.
+common --enable_platform_specific_config
+build:linux --linkopt=-fuse-ld=bfd
+build:linux --nostart_end_lib
+
+# Do not leak the caller's PATH/LD_LIBRARY_PATH into actions.
+common --incompatible_strict_action_env
+
+test --test_output=errors
+
+# ---------- Vendored / system library presets ----------
+# Link the bundled dbusmenu-lxqt and layer-shell-qt statically.
+build:vendored --//bazel:dbusmenu=vendored
+build:vendored --//bazel:layer_shell_qt=vendored
+
+# Debian/Ubuntu: dbusmenu-lxqt is not packaged; use the system LayerShellQt if
+# it is the Qt 6 build (>= 6), otherwise fall back to the bundled one.
+build:debian --//bazel:dbusmenu=vendored
+build:debian --//bazel:layer_shell_qt=auto
+
+# ---------- Personal overrides (not checked in) ----------
+try-import %workspace%/.bazelrc.user

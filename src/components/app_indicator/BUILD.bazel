@@ -1,0 +1,17 @@
+load("//bazel:qt.bzl", "qt_cc_library")
+
+package(default_visibility = ["//src:__subpackages__"])
+
+qt_cc_library(
+    name = "app_indicator",
+    srcs = ["app_indicator.cc"],
+    hdrs = ["app_indicator.h"],
+    deps = [
+        "//src/info_server/current_window",
+        "@abseil-cpp//absl/log",
+        "@abseil-cpp//absl/log:check",
+        "@abseil-cpp//absl/strings",
+        "@abseil-cpp//absl/strings:str_format",
+        "@system_deps//:qt_core",
+    ],
+)

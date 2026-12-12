@@ -206,7 +206,6 @@ To contact me, please utilize the issue.
 * **Qmsetup**: Stdware Collections.
 * **Syscmdline**: SineStriker.
 * **libdbusmenu-lxqt**: lxqt.
-* **Extra CMake Modules**: KDE.
 * **KDE Frameworks 6**: KDE.
 
 (*To get full third party library information, please refer [this document](./lib/3rdparty/VERSION.md)*)

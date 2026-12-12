@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="BlazeCTargetInfoService">
+    <infoMap>
+      <entry key="//lib/3rdparty:dbusmenu_vendored">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-1922224034:1329710" />
+      </entry>
+      <entry key="//lib/3rdparty:material_color_utilities">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:627889488:1329710" />
+      </entry>
+      <entry key="//lib/3rdparty:qwk_core">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-568133846:1329710" />
+      </entry>
+      <entry key="//lib/3rdparty:qwk_quick">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-1157043658:1329710" />
+      </entry>
+      <entry key="//src/application_services:application_services">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-740492644:1329710" />
+      </entry>
+      <entry key="//src/components/app_drawer:app_drawer">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:1676619760:1329710" />
+      </entry>
+      <entry key="//src/components/app_indicator:app_indicator">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:2115327163:1329710" />
+      </entry>
+      <entry key="//src/components/battery_indicator:battery_indicator">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-2056816127:1329710" />
+      </entry>
+      <entry key="//src/components/bluetooth:bluetooth">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-2056816127:1329710" />
+      </entry>
+      <entry key="//src/components/calendar:calendar">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:1887226210:1329710" />
+      </entry>
+      <entry key="//src/components/clock_btn:clock_btn">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:1887226210:1329710" />
+      </entry>
+      <entry key="//src/components/krunner_btn:krunner_btn">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-2056816127:1329710" />
+      </entry>
+      <entry key="//src/components/network_control:network_control">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-2056816127:1329710" />
+      </entry>
+      <entry key="//src/components/system_tray:system_tray">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-1806089091:1329710" />
+      </entry>
+      <entry key="//src/components/volume_control:volume_control">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-253933779:1329710" />
+      </entry>
+      <entry key="//src/components/wlan_indicator:wlan_indicator">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-2056816127:1329710" />
+      </entry>
+      <entry key="//src/config_loader/path_finder:path_finder">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:894086771:1329710" />
+      </entry>
+      <entry key="//src/config_loader/system_tray:system_tray">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:894086771:1329710" />
+      </entry>
+      <entry key="//src/font_loader:font_loader">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:1572136315:1329710" />
+      </entry>
+      <entry key="//src/info_server/application_info:application_info">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-501606255:1329710" />
+      </entry>
+      <entry key="//src/info_server/battery_info:battery_info">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-740492644:1329710" />
+      </entry>
+      <entry key="//src/info_server/bluetooth:bluetooth">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-740492644:1329710" />
+      </entry>
+      <entry key="//src/info_server/clock:clock">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:1710789134:1329710" />
+      </entry>
+      <entry key="//src/info_server/current_window:current_window">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:2115327163:1329710" />
+      </entry>
+      <entry key="//src/info_server/network_control:network_control">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-740492644:1329710" />
+      </entry>
+      <entry key="//src/info_server/power_options:power_options">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-740492644:1329710" />
+      </entry>
+      <entry key="//src/info_server/session_handler:session_handler">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-740492644:1329710" />
+      </entry>
+      <entry key="//src/info_server/tray_handler:tray_handler">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-740492644:1329710" />
+      </entry>
+      <entry key="//src/info_server/user_info:user_info">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:2115327163:1329710" />
+      </entry>
+      <entry key="//src/info_server/volume_control:volume_control">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-253933779:1329710" />
+      </entry>
+      <entry key="//src/info_server/wlan_info:wlan_info">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-740492644:1329710" />
+      </entry>
+      <entry key="//src/theme_loader:theme_loader">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:1710789134:1329710" />
+      </entry>
+      <entry key="//src/translation_loader:translation_loader">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:1710789134:1329710" />
+      </entry>
+      <entry key="//src/utils/color_palette_wrapper:color_palette_wrapper">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:1619266404:1329710" />
+      </entry>
+      <entry key="//src/utils/color_palette_wrapper:color_palette_wrapper_test">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:377561948:f2562a9" />
+      </entry>
+      <entry key="//src/utils/colors:colors">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:1572136315:1329710" />
+      </entry>
+      <entry key="//src/utils/layer_shell_helper:layer_shell_helper">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-885665332:1329710" />
+      </entry>
+      <entry key="//src/utils/log:log">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:2039212450:1329710" />
+      </entry>
+      <entry key="//src/utils/misc:misc">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-410091126:1329710" />
+      </entry>
+      <entry key="//src/utils/strings:strings">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-410091126:1329710" />
+      </entry>
+      <entry key="//src/utils/user_avatar_handler:user_avatar_handler">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:236193855:1329710" />
+      </entry>
+      <entry key="//src/utils/xdg_icon_handler:xdg_icon_handler">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-1058612157:1329710" />
+      </entry>
+      <entry key="//src:husky-panel">
+        <TargetInfo compilerVersion="gcc (GCC) 16.2.1 20260810&#10;Copyright © 2026 Free Software Foundation, Inc.&#10;本程序是自由软件；请参看源代码的版权声明。本软件没有任何担保；&#10;包括没有适销性和某一专用目的下的适用性担保。&#10;" configurationId="BAZEL_ID:-1492195691:1329710" />
+      </entry>
+    </infoMap>
+  </component>
+</project>

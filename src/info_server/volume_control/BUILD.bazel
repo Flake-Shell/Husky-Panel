@@ -1,0 +1,16 @@
+load("//bazel:qt.bzl", "qt_cc_library")
+
+package(default_visibility = ["//src:__subpackages__"])
+
+qt_cc_library(
+    name = "volume_control",
+    srcs = ["volume_control.cc"],
+    hdrs = ["volume_control.h"],
+    deps = [
+        "@abseil-cpp//absl/log",
+        "@abseil-cpp//absl/strings",
+        "@system_deps//:kf6_service",
+        "@system_deps//:pulse",
+        "@system_deps//:qt_core",
+    ],
+)

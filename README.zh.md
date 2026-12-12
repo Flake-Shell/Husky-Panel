@@ -200,7 +200,6 @@ VERSION 1.0.0
 * **Qmsetup**: Stdware Collections.
 * **Syscmdline**: SineStriker.
 * **libdbusmenu-lxqt**: lxqt.
-* **Extra CMake Modules**: KDE.
 * **KDE Frameworks 6**: KDE.
 
 (*要获取完整的第三方库信息，请参阅[这里](./lib/3rdparty/VERSION.md)*)

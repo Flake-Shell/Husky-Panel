@@ -1,0 +1,18 @@
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+
+package(default_visibility = ["//visibility:private"])
+
+alias(
+    name = "husky-panel",
+    actual = "//src:husky-panel",
+)
+
+# bazel run -c opt //:install -- --prefix /usr/local --sudo
+sh_binary(
+    name = "install",
+    srcs = ["scripts/install.sh"],
+    data = [
+        "//plugins:kwin_app_bridge",
+        "//src:husky-panel",
+    ],
+)

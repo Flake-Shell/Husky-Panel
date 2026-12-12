@@ -1,0 +1,34 @@
+"""HuskyPanel - a monolithic bar for Linux desktop."""
+
+module(
+    name = "husky_panel",
+    version = "1.0.2",
+    bazel_compatibility = [">=9.0.0"],
+)
+
+bazel_dep(name = "rules_cc", version = "0.2.30")
+bazel_dep(name = "rules_shell", version = "0.10.0")
+bazel_dep(name = "bazel_skylib", version = "1.9.2")
+
+# ---------- Vendored modules ----------
+# These ship their own BUILD files, so they are consumed as regular modules.
+# Vendored libraries WITHOUT BUILD files live in //lib/3rdparty:BUILD.bazel.
+#
+# DO NOT upgrade abseil-cpp, see lib/3rdparty/VERSION.md.
+bazel_dep(name = "abseil-cpp")
+local_path_override(
+    module_name = "abseil-cpp",
+    path = "lib/3rdparty/abseil-cpp",
+)
+
+bazel_dep(name = "googletest", dev_dependency = True)
+local_path_override(
+    module_name = "googletest",
+    path = "lib/3rdparty/gtest",
+)
+
+# ---------- System libraries ----------
+# Qt 6, KF6, LayerShellQt, dbusmenu-lxqt, PulseAudio, GIO, XCB and Wayland
+# come from the distro and are discovered with pkg-config.
+system_deps = use_extension("//bazel:system_deps.bzl", "system_deps")
+use_repo(system_deps, "system_deps")

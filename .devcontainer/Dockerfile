@@ -3,22 +3,27 @@ FROM fedora:43
 
 # ── Build dependencies (mirrors fedora/husky-panel.spec) ──────────────────
 RUN dnf install -y \
-        cmake \
         gcc-c++ \
-        ninja-build \
         pkgconfig\(wayland-client\) \
         pkgconfig\(wayland-protocols\) \
         pkgconfig\(xkbcommon\) \
         qt6-qtbase-devel \
         qt6-qtbase-private-devel \
         qt6-qtwayland-devel \
-        qt6-qttools-devel \
+        qt6-qtdeclarative-devel \
         layer-shell-qt-devel \
         libdbusmenu-lxqt-devel \
         kf6-kservice-devel \
-        extra-cmake-modules \
+        pkgconfig\(libpulse\) \
+        pkgconfig\(gio-2.0\) \
+        pkgconfig\(xcb\) \
+        curl \
         which \
     && dnf clean all
+
+# ── Bazel (not packaged by Fedora) ──────────────────────────────────────────
+COPY scripts/install_bazelisk.sh /tmp/install_bazelisk.sh
+RUN /tmp/install_bazelisk.sh
 
 # ── Dev tools ────────────────────────────────────────────────────────────────
 RUN dnf install -y \

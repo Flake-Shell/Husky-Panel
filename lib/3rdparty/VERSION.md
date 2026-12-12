@@ -71,15 +71,6 @@
 * **License · 许可证**: GNU LIBRARY GENERAL PUBLIC LICENSE Version 2.
 * **Note · 备注**:  None | 无
 
-## Extra CMake Modules
-* **Author · 原作者**: KDE
-* **Repository · 原储存库**: https://github.com/KDE/extra-cmake-modules.git
-* **Commit ID**: `862b5b0ed8b2413a6c0e524a13640495dc5bb0d3`.
-* **Commit date · 提交日期**: Feb 25<sup>th</sup>, 2026.
-* **Check out date · 拉取日期**: Mar 6<sup>th</sup>, 2026.
-* **License · 许可证**: BSD 3-Clause License.
-* **Note · 备注**:  None | 无
-
 ## PAUVControl-Qt
 * **Author · 原作者**: lxqt
 * **Repository · 原储存库**: https://github.com/lxqt/pavucontrol-qt.git

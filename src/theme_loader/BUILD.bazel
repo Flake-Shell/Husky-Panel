@@ -1,0 +1,39 @@
+load("//bazel:qt.bzl", "qt_cc_library")
+
+package(default_visibility = ["//src:__subpackages__"])
+
+qt_cc_library(
+    name = "theme_conf",
+    hdrs = ["theme_conf.h"],
+    deps = [
+        "//lib/3rdparty:material_color_utilities",
+        "//src/components/calendar:calendar_style",
+        "//src/utils/color_palette_wrapper",
+        "//src/utils/colors",
+        "//src/utils/strings",
+        "@system_deps//:qt_core",
+    ],
+)
+
+qt_cc_library(
+    name = "theme_loader",
+    srcs = [
+        "quick_theme_provider.cc",
+        "theme_loader.cc",
+    ],
+    hdrs = [
+        "quick_theme_provider.h",
+        "theme_loader.h",
+    ],
+    deps = [
+        ":theme_conf",
+        "//lib/3rdparty:material_color_utilities",
+        "//src/utils/color_palette_wrapper",
+        "//src/utils/colors",
+        "@abseil-cpp//absl/log",
+        "@abseil-cpp//absl/log:check",
+        "@abseil-cpp//absl/strings",
+        "@abseil-cpp//absl/strings:str_format",
+        "@system_deps//:qt_widgets",
+    ],
+)

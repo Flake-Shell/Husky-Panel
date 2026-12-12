@@ -1,0 +1,8 @@
+load("//bazel:qt.bzl", "qt_wayland_client_library")
+
+qt_wayland_client_library(
+    name = "wlr_foreign_toplevel_management",
+    code_type = "public-code",
+    protocol = "wlr-foreign-toplevel-management-unstable-v1.xml",
+    visibility = ["//src:__subpackages__"],
+)

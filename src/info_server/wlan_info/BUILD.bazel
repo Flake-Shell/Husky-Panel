@@ -1,0 +1,15 @@
+load("//bazel:qt.bzl", "qt_cc_library")
+
+package(default_visibility = ["//src:__subpackages__"])
+
+qt_cc_library(
+    name = "wlan_info",
+    srcs = ["wlan_info.cc"],
+    hdrs = ["wlan_info.h"],
+    deps = [
+        "//src/utils:dbus_def",
+        "@abseil-cpp//absl/log",
+        "@abseil-cpp//absl/strings",
+        "@system_deps//:qt_dbus",
+    ],
+)

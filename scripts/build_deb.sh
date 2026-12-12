@@ -126,6 +126,7 @@ else
         --transform "s|^.|${TARBALL_NAME}|" \
         --exclude='.git' \
         --exclude='build' \
+        --exclude='./bazel-*' \
         --exclude='ci_build' \
         -C "${PROJECT_ROOT}" .
 fi

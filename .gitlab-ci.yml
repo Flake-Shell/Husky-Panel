@@ -23,25 +23,9 @@ build:rpm:fedora:
     - APP_VERSION=$(grep -m1 '^%global app_version' fedora/husky-panel.spec | awk '{print $3}')
     # ---- System update & install build dependencies ----
     - dnf upgrade -y --refresh
-    - dnf install -y
-        rpm-build
-        rpmdevtools
-        cmake
-        gcc-c++
-        git
-        wayland-devel
-        wayland-protocols-devel
-        libxkbcommon-devel
-        qt6-qtbase-devel
-        qt6-qtbase-private-devel
-        qt6-qtwayland-devel
-        qt6-qttools-devel
-        layer-shell-qt-devel
-        libdbusmenu-lxqt-devel
-        kf6-kservice-devel
-        extra-cmake-modules
-        pulseaudio-libs-devel
-        libxcb-devel
+    - dnf install -y rpm-build rpmdevtools dnf5-plugins curl git
+    - dnf builddep -y fedora/husky-panel.spec
+    - ./scripts/install_bazelisk.sh
 
   script:
     # ---- Create source tarball using git archive ----
@@ -97,25 +81,9 @@ build:rpm:fedora:aarch64:
   before_script:
     - APP_VERSION=$(grep -m1 '^%global app_version' fedora/husky-panel.spec | awk '{print $3}')
     - dnf upgrade -y --refresh
-    - dnf install -y
-        rpm-build
-        rpmdevtools
-        cmake
-        gcc-c++
-        git
-        wayland-devel
-        wayland-protocols-devel
-        libxkbcommon-devel
-        qt6-qtbase-devel
-        qt6-qtbase-private-devel
-        qt6-qtwayland-devel
-        qt6-qttools-devel
-        layer-shell-qt-devel
-        libdbusmenu-lxqt-devel
-        kf6-kservice-devel
-        extra-cmake-modules
-        pulseaudio-libs-devel
-        libxcb-devel
+    - dnf install -y rpm-build rpmdevtools dnf5-plugins curl git
+    - dnf builddep -y fedora/husky-panel.spec
+    - ./scripts/install_bazelisk.sh
 
   script:
     - TARBALL_NAME="${APP_NAME}-${APP_VERSION}"
@@ -162,16 +130,9 @@ build:deb:debian:
   before_script:
     - apt-get update
     - apt-get install -y --no-install-recommends
-        git devscripts dpkg-dev debhelper
-        build-essential cmake pkg-config
-        libwayland-dev wayland-protocols libxkbcommon-dev
-        qt6-base-dev qt6-base-private-dev
-        qt6-declarative-dev qt6-declarative-private-dev
-        qt6-wayland-dev qt6-wayland-private-dev qt6-wayland-dev-tools
-        qt6-tools-dev
-        libkf6service-dev extra-cmake-modules
-        liblayershellqtinterface-dev
-        libpulse-dev
+        git build-essential ca-certificates curl
+    - apt-get build-dep -y --no-install-recommends ./
+    - ./scripts/install_bazelisk.sh
 
   script:
     - chmod +x debian/rules
@@ -197,16 +158,9 @@ build:deb:debian:arm64:
   before_script:
     - apt-get update
     - apt-get install -y --no-install-recommends
-        git devscripts dpkg-dev debhelper
-        build-essential cmake pkg-config
-        libwayland-dev wayland-protocols libxkbcommon-dev
-        qt6-base-dev qt6-base-private-dev
-        qt6-declarative-dev qt6-declarative-private-dev
-        qt6-wayland-dev qt6-wayland-private-dev qt6-wayland-dev-tools
-        qt6-tools-dev
-        libkf6service-dev extra-cmake-modules
-        liblayershellqtinterface-dev
-        libpulse-dev
+        git build-essential ca-certificates curl
+    - apt-get build-dep -y --no-install-recommends ./
+    - ./scripts/install_bazelisk.sh
 
   script:
     - chmod +x debian/rules

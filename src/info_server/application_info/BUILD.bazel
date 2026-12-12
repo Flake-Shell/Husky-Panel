@@ -1,0 +1,13 @@
+load("//bazel:qt.bzl", "qt_cc_library")
+
+package(default_visibility = ["//src:__subpackages__"])
+
+qt_cc_library(
+    name = "application_info",
+    srcs = ["application_info.cc"],
+    hdrs = ["application_info.h"],
+    deps = [
+        "@system_deps//:kf6_service",
+        "@system_deps//:qt_core",
+    ],
+)

@@ -3,7 +3,6 @@ Section: utils
 Priority: optional
 Maintainer: MarcusPy827 <marcus.peng.2005@gmail.com>
 Build-Depends: debhelper-compat (= 13),
- cmake,
  build-essential,
  pkg-config,
  libwayland-dev,
@@ -16,12 +15,14 @@ Build-Depends: debhelper-compat (= 13),
  qt6-wayland-dev,
  qt6-wayland-private-dev,
  qt6-wayland-dev-tools | qt6-base-dev-tools (>= 6.10),
- qt6-tools-dev,
  libkf6service-dev,
- extra-cmake-modules,
- liblayershellqtinterface-dev (>= 6) | qt6-wayland-private-dev (>= 6.9),
+# Any version: the bundled layer-shell-qt is used if this one is for Qt 5. Do
+# not put a version on qt6-wayland-private-dev here, dpkg-shlibdeps would turn
+# it into a runtime dependency on that version of libqt6waylandclient6.
+ liblayershellqtinterface-dev,
  libglib2.0-dev,
- libpulse-dev
+ libpulse-dev,
+ libxcb1-dev
 Standards-Version: 4.6.2
 Homepage: https://github.com/MarcusPy827/Husky-Panel
 Rules-Requires-Root: no

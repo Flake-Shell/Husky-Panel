@@ -1,0 +1,9 @@
+# Separate Bazel modules, see MODULE.bazel.
+lib/3rdparty/abseil-cpp
+lib/3rdparty/gtest
+
+# Packaging work directories (they contain copies of the source tree).
+arch/pkg
+arch/src
+build
+ci_build

@@ -1,0 +1,35 @@
+load("//bazel:qt.bzl", "qt_cc_library")
+
+package(default_visibility = ["//src:__subpackages__"])
+
+qt_cc_library(
+    name = "current_window",
+    srcs = [
+        "current_window_kwin_impl.cc",
+        "current_window_null_impl.cc",
+        "current_window_provider_factory.cc",
+        "current_window_wlroots_impl.cc",
+        "current_window_xorg_impl.cc",
+    ],
+    hdrs = [
+        "current_window_kwin_impl.h",
+        "current_window_null_impl.h",
+        "current_window_provider.h",
+        "current_window_provider_factory.h",
+        "current_window_wlroots_impl.h",
+        "current_window_xorg_impl.h",
+    ],
+    deps = [
+        "//protocols:wlr_foreign_toplevel_management",
+        "//src/utils:dbus_def",
+        "@abseil-cpp//absl/log",
+        "@abseil-cpp//absl/log:check",
+        "@abseil-cpp//absl/strings",
+        "@abseil-cpp//absl/strings:str_format",
+        "@system_deps//:kf6_service",
+        "@system_deps//:qt_dbus",
+        "@system_deps//:qt_wayland_client",
+        "@system_deps//:wayland_client",
+        "@system_deps//:xcb",
+    ],
+)
