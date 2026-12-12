@@ -162,6 +162,18 @@ VERSION 1.0.0
 ## 贡献者
 请参阅[CONTRIBUTING.md](CONTRIBUTING.md).
 
+### Git钩子
+本项目使用`pre-push`钩子来同步各个镜像仓库（GitHub与Gitee）。如果您需要推送到多个远端，请在克隆后执行一次以下命令来启用它：
+```bash
+sh .husky/setup.sh
+```
+
+| 命令 | 推送到 |
+| --- | --- |
+| `git push` | **所有**已配置的远端 |
+| `git push origin main` | 仅您指定的远端 |
+| `HUSKY=0 git push` | 仅默认远端，跳过钩子 |
+
 ### 最活跃的贡献者
 
 <a href="https://github.com/MarcusPy827/Husky-Panel/contributors">

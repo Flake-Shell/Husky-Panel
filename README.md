@@ -167,6 +167,18 @@ The only hidden menu is for system tray icons. You need to right click on the sp
 ## Contributing
 Please read [CONTRIBUTING.md](CONTRIBUTING.md).
 
+### Git hooks
+This project uses a `pre-push` hook to keep its mirrors (GitHub and Gitee) in sync. If you push to more than one remote, enable it once after cloning:
+```bash
+sh .husky/setup.sh
+```
+
+| Command | Pushes to |
+| --- | --- |
+| `git push` | **All** configured remotes |
+| `git push origin main` | Only the remote you named |
+| `HUSKY=0 git push` | Only the default remote, the hook is skipped |
+
 ### Top contributors
 
 <a href="https://github.com/MarcusPy827/Husky-Panel/contributors">
