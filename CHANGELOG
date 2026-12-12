@@ -1,3 +1,11 @@
+2026-12-12  CharOfString <root@charofstring.cc>
+
+	* VERSION 1.0.3
+
+	* main
+	  * Migrated build system to Bazel.
+	  * Added support for Ubuntu 26.04.
+
 2026-04-21  CharOfString <root@charofstring.cc>
 
 	* VERSION 1.0.1

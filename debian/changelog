@@ -1,3 +1,10 @@
+husky-panel (1.0.3-flake1) unstable; urgency=medium
+
+  * Migrated build system to Bazel.
+  * Added support for Ubuntu 26.04.
+
+ -- CharOfString <root@charofstring.cc>  Sat, 12 Dec 2026 13:16:25 -0600
+
 husky-panel (1.0.1-1) stable; urgency=high
   * Fixed the issue that caused crash by module `Chameleon` is NOT found on some GXDE installations.
   * Added *Post Installation Manual for Running Husky Panel on GXDE*

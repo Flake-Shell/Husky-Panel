@@ -1,5 +1,5 @@
 %global app_name    husky-panel
-%global app_version 1.0.1
+%global app_version 1.0.3
 
 # Bazel compiles in a sandbox, so rpmbuild cannot collect the sources for the
 # debugsource package and would fail on it being empty.
@@ -62,6 +62,10 @@ Plasma 6 / KWin.
 %{_datadir}/kwin/scripts/marcus-app-bridge/
 
 %changelog
+* Sat Dec 12 2026 CharOfString <root@charofstring.cc> - 1.0.3-1
+- Migrated build system to Bazel.
+- Added support for Ubuntu 26.04.
+
 * Tue Apr 21 2026 MarcusPy827 - 1.0.1-1
 - Fixed the issue that caused crash by module `Chameleon` is NOT found on some GXDE installations.
 - Added *Post Installation Manual for Running Husky Panel on GXDE*

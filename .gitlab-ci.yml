@@ -6,7 +6,7 @@ variables:
   APP_NAME: "husky-panel"
   # Only used in artifact names (artifacts:name cannot see shell vars from before_script).
   # Updated by ./bump-version.
-  APP_VERSION: "1.0.1"
+  APP_VERSION: "1.0.3"
   GIT_SUBMODULE_STRATEGY: recursive
 
 stages:
