@@ -40,6 +40,9 @@ Window {
   color: "transparent"
 
   readonly property int barHeight: 32
+  // Radius of the corners that fold down from both ends of the bar. Multiples of
+  // 4 are whole pixels under all common display scales, e.g. 125% and 150%.
+  readonly property int barCornerRadius: 8
   readonly property int drawerTopMargin: 8
   readonly property int drawerW: 960
   readonly property int drawerH: 648
@@ -61,7 +64,7 @@ Window {
 
   // Restrict input to the bar on startup; the window is always drawerH taller
   // than the visible bar, so without this the transparent area eats clicks.
-  Component.onCompleted: LayerShellHelper.setBarOnlyMask(root, barHeight)
+  Component.onCompleted: LayerShellHelper.setBarOnlyMask(root, barHeight, barCornerRadius)
 
   onActiveFlyoutChanged: {
     // Close any flyout that is no longer active (starts its close animation)
@@ -76,7 +79,7 @@ Window {
     switch (activeFlyout) {
       case "":
         // Revert mask immediately — do not wait for close animations
-        LayerShellHelper.setBarOnlyMask(root, barHeight)
+        LayerShellHelper.setBarOnlyMask(root, barHeight, barCornerRadius)
         break
       case "drawer":
         drawerExpanded = true
@@ -387,6 +390,41 @@ Window {
     }
   }
 
+  // A square in the color of the bar with a quarter circle cut out of it, so
+  // that the area below the bar looks rounded. It is the part of a thick ring
+  // that remains visible in the square.
+  component BarCorner: Item {
+    id: barCorner
+    property bool rightSide: false
+
+    width: root.barCornerRadius
+    height: root.barCornerRadius
+    clip: true
+
+    Rectangle {
+      readonly property int hole: root.barCornerRadius
+      x: barCorner.rightSide ? -2 * hole : -hole
+      y: -hole
+      width: 4 * hole
+      height: 4 * hole
+      radius: 2 * hole
+      color: "transparent"
+      border.width: hole
+      border.color: Theme.status_bar_bg
+    }
+  }
+
+  BarCorner {
+    x: 0
+    y: root.barHeight
+  }
+
+  BarCorner {
+    x: root.width - width
+    y: root.barHeight
+    rightSide: true
+  }
+
   // Bar
   Rectangle {
     x: 0; y: 0
@@ -408,7 +446,7 @@ Window {
         onAboutToShow: LayerShellHelper.setFullMask(root)
         onClosed: {
           if (root.activeFlyout === "")
-            LayerShellHelper.setBarOnlyMask(root, root.barHeight)
+            LayerShellHelper.setBarOnlyMask(root, root.barHeight, root.barCornerRadius)
         }
 
         MenuItem {

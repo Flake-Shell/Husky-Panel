@@ -15,6 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <cmath>
+
 #include <QGuiApplication>
 #include <QWindow>
 
@@ -35,19 +37,44 @@
 namespace panel {
 namespace utils {
 
+namespace {
+
+// Returns the pixels covered by the corners below both ends of the bar: squares
+// of the given radius, minus a circle that touches their outer sides.
+QRegion BarCornerRegion(int window_width, int bar_height, int radius) {
+  QRegion region;
+  for (int row = 0; row < radius; ++row) {
+    const int dy = radius - row;  // At the upper edge, where it is widest
+    const int width = static_cast<int>(
+      std::ceil(radius - std::sqrt(radius * radius - dy * dy)));
+    region |= QRect(0, bar_height + row, width, 1);
+    region |= QRect(window_width - width, bar_height + row, width, 1);
+  }
+  return region;
+}
+
+}  // namespace
+
 LayerShellHelper::LayerShellHelper(QObject* parent) : QObject(parent) {
   LOG(INFO) << absl::StrCat("LayerShellHelper constructer invoked!!");
 }
 
 // Sets the input/visual mask to only the bar strip.
 // Call this after the drawer finishes closing.
-void LayerShellHelper::SetBarOnlyMask(QObject* window_obj, int bar_height) {
+void LayerShellHelper::SetBarOnlyMask(QObject* window_obj, int bar_height,
+    int corner_radius) {
   QWindow* window = qobject_cast<QWindow*>(window_obj);
   if (window == nullptr) {
     return;
   }
 
-  window->setMask(QRegion(0, 0, window->width(), bar_height));
+  QRegion mask(0, 0, window->width(), bar_height);
+  // On Wayland, the mask only limits input, so clicks on the corners go to the
+  // windows below. On X11 it also cuts off what is drawn outside of it.
+  if (QGuiApplication::platformName() == QLatin1String("xcb")) {
+    mask |= BarCornerRegion(window->width(), bar_height, corner_radius);
+  }
+  window->setMask(mask);
 }
 
 // Sets the input/visual mask to bar + the open drawer rectangle.
@@ -109,8 +136,9 @@ void LayerShellHelper::SetupOverlayWindow(QObject* window_obj) {
   layer_shell->setExclusiveZone(-1);
 }
 
-void LayerShellHelper::setBarOnlyMask(QObject* window_obj, int bar_height) {
-  SetBarAndDrawerMask(window_obj, bar_height, 0, 0, 0);
+void LayerShellHelper::setBarOnlyMask(QObject* window_obj, int bar_height,
+    int corner_radius) {
+  SetBarOnlyMask(window_obj, bar_height, corner_radius);
 }
 
 void LayerShellHelper::setBarAndDrawerMask(QObject* window_obj, int bar_height,

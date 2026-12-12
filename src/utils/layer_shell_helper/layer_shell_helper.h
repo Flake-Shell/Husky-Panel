@@ -34,14 +34,15 @@ class LayerShellHelper : public QObject {
   explicit LayerShellHelper(QObject* parent = nullptr);
 
   /* ---------- For backend usage ---------- */
-  void SetBarOnlyMask(QObject* window_obj, int bar_height);
+  void SetBarOnlyMask(QObject* window_obj, int bar_height, int corner_radius);
   void SetBarAndDrawerMask(QObject* window_obj, int bar_height, int drawer_x,
     int drawer_w, int drawer_h);
   void SetFullMask(QObject* window_obj);
   void SetupOverlayWindow(QObject* window_obj);
 
   /* ---------- For QML usage ---------- */
-  Q_INVOKABLE void setBarOnlyMask(QObject* window_obj, int bar_height);
+  Q_INVOKABLE void setBarOnlyMask(QObject* window_obj, int bar_height,
+    int corner_radius);
   Q_INVOKABLE void setBarAndDrawerMask(QObject* window_obj, int bar_height,
     int drawer_x, int drawer_w, int drawer_h);
   Q_INVOKABLE void setFullMask(QObject* window_obj);
