@@ -23,7 +23,6 @@
 #include <QDBusPendingCall>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
-#include <QDBusReply>
 
 #include "absl/log/log.h"
 #include "src/utils/dbus_def.h"
@@ -38,8 +37,10 @@ namespace backend {
  *
  * @details Connects to the BlueZ D-Bus service on the system bus,
  *          subscribes to @c InterfacesAdded, @c InterfacesRemoved, and
- *          @c PropertiesChanged signals, and performs an initial refresh
+ *          @c PropertiesChanged signals, and starts an initial refresh
  *          of all managed objects.
+            Adapters and devices are announced by the usual signals once
+            BlueZ has replied.
  * @param parent (QObject*) The parent QObject.
  * @return void.
  */
@@ -277,32 +278,58 @@ void BluetoothInfo::DisconnectDevice(const QString& address) {
  *        the adapter and device lists.
  *
  * @details Calls @c GetManagedObjects on @c org.bluez and caches the
- *          result in @c managed_objects_.
+ *          result in @c managed_objects_ once it arrives. If a refresh is
+ *          running already, another one follows after it.
+ * @note This must never wait for BlueZ, and must not use @c QDBusInterface,
+ *       whose constructor does. On machines without a Bluetooth adapter,
+ *       systemd skips @c bluetooth.service, and the call only fails after the
+ *       D-Bus activation timeout of 25 seconds.
  * @return void.
  */
 
 void BluetoothInfo::RefreshAll() {
-  QDBusInterface obj_mgr(
-    DBUS_BLUEZ_SERVICE, DBUS_BLUEZ_ROOT_PATH, DBUS_OBJECT_MANAGER_INTERFACE, bus_);
-
-  if (!obj_mgr.isValid()) {
-    LOG(WARNING) << absl::StrCat(
-      "BluetoothInfo: BlueZ ObjectManager is not available.");
+  if (refresh_running_) {
+    refresh_again_ = true;
     return;
   }
+  refresh_running_ = true;
 
-  QDBusReply<BlueZObjectMap> reply =
-    obj_mgr.call(QStringLiteral("GetManagedObjects"));
-  if (!reply.isValid()) {
+  const QDBusMessage call = QDBusMessage::createMethodCall(
+    DBUS_BLUEZ_SERVICE, DBUS_BLUEZ_ROOT_PATH, DBUS_OBJECT_MANAGER_INTERFACE,
+    QStringLiteral("GetManagedObjects"));
+  auto* watcher = new QDBusPendingCallWatcher(bus_.asyncCall(call), this);
+  connect(watcher, &QDBusPendingCallWatcher::finished,
+    this, &BluetoothInfo::OnManagedObjectsReceived);
+}
+
+
+/**
+ * @brief Handles the reply to the call made by @c RefreshAll().
+ *
+ * @param watcher (QDBusPendingCallWatcher*) The finished call.
+ * @return void.
+ */
+
+void BluetoothInfo::OnManagedObjectsReceived(QDBusPendingCallWatcher* watcher) {
+  const QDBusPendingReply<BlueZObjectMap> reply = *watcher;
+  watcher->deleteLater();
+
+  refresh_running_ = false;
+  if (refresh_again_) {
+    refresh_again_ = false;
+    RefreshAll();
+  }
+
+  if (reply.isError()) {
     LOG(WARNING) << absl::StrFormat(
-      "BluetoothInfo: GetManagedObjects error: %s",
+      "BluetoothInfo: BlueZ is not available: %s",
       reply.error().message().toStdString());
     return;
   }
 
   // Convert QDBusObjectPath keys to QString for easier lookup.
   managed_objects_.clear();
-  const BlueZObjectMap& raw = reply.value();
+  const BlueZObjectMap raw = reply.value();
   for (auto it = raw.begin(); it != raw.end(); ++it)
     managed_objects_[it.key().path()] = it.value();
 

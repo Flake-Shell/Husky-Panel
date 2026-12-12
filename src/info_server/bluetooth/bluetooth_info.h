@@ -99,7 +99,11 @@ class BluetoothInfo : public QObject {
 
  private:
   // Fetches all managed BlueZ objects and rebuilds adapters/devices.
+  // NOTE: We don't wait for replies.
   void RefreshAll();
+
+  // Receives the reply to do a RefreshAll().
+  void OnManagedObjectsReceived(QDBusPendingCallWatcher* watcher);
 
   // Rebuilds adapters_ from managed_objects_.
   void RebuildAdapters();
@@ -138,6 +142,10 @@ class BluetoothInfo : public QObject {
   QString selected_adapter_path_;
   QVariantList adapters_;
   QVariantList devices_;
+
+  // Whether RefreshAll() waits for a reply and re-run.
+  bool refresh_running_ = false;
+  bool refresh_again_ = false;
 
   // Per-device overrides for connecting/failed states (address → state).
   QMap<QString, DeviceState> device_state_overrides_;
