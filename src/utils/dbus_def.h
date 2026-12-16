@@ -117,6 +117,19 @@
 #define DBUS_BLUEZ_ADAPTER_INTERFACE "org.bluez.Adapter1"
 #define DBUS_BLUEZ_DEVICE_INTERFACE "org.bluez.Device1"
 
+// Flake Personalization Manager
+#define DBUS_PERSONALIZATION_MANAGER_SERVICE \
+  "org.flake.PersonalizationManager"
+#define DBUS_PERSONALIZATION_MANAGER_PATH \
+  "/org/flake/PersonalizationManager"
+#define DBUS_PERSONALIZATION_MANAGER_INTERFACE \
+  "org.flake.PersonalizationManager"
+#define DBUS_PERSONALIZATION_MANAGER_SEED_PROPERTY "SeedColor"
+#define DBUS_PERSONALIZATION_MANAGER_VARIANT_PROPERTY "Variant"
+#define DBUS_PERSONALIZATION_MANAGER_SEED_CHANGED_SIGNAL "SeedChanged"
+#define DBUS_PERSONALIZATION_MANAGER_VARIANT_CHANGED_SIGNAL "VariantChanged"
+#define DBUS_PERSONALIZATION_MANAGER_SET_WALLPAPER_METHOD "SetWallpaper"
+
 // Husky Panel's own interfaces
 #define DBUS_PANEL_SERVICE "cc.charofstring.HuskyPanel"
 #define DBUS_PANEL_THEME_PATH "/cc/charofstring/HuskyPanel/Theme"

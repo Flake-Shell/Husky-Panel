@@ -18,11 +18,13 @@ qt_cc_library(
 qt_cc_library(
     name = "theme_loader",
     srcs = [
+        "personalization_theme_client.cc",
         "quick_theme_provider.cc",
         "theme_dbus_service.cc",
         "theme_loader.cc",
     ],
     hdrs = [
+        "personalization_theme_client.h",
         "quick_theme_provider.h",
         "theme_dbus_service.h",
         "theme_loader.h",

@@ -47,10 +47,14 @@ ThemeConfig ThemeConfigHandler::GetThemeConfig() {
   }
 
   const QString type = settings.value("Theme/scheme_type").toString();
-  if (!type.isEmpty() &&
-      !utils::ColorPaletteWrapper::ParseSchemeType(type, &result.scheme_type)) {
-    LOG(WARNING) << absl::StrCat("Ignored the invalid scheme type \"",
-      type.toStdString(), "\" in the theme config file.");
+  if (!type.isEmpty()) {
+    if (utils::ColorPaletteWrapper::ParseSchemeType(
+        type, &result.scheme_type)) {
+      result.has_scheme_type = true;
+    } else {
+      LOG(WARNING) << absl::StrCat("Ignored the invalid scheme type \"",
+        type.toStdString(), "\" in the theme config file.");
+    }
   }
 
   return result;
@@ -68,8 +72,12 @@ bool ThemeConfigHandler::SetThemeConfig(const ThemeConfig& config) {
   QSettings settings(PathFinder::GetThemeConfigPath(), QSettings::IniFormat);
   settings.setValue("Theme/accent_color",
     config.accent_color.isValid() ? config.accent_color.name() : QString(""));
-  settings.setValue("Theme/scheme_type",
-    utils::ColorPaletteWrapper::GetSchemeTypeId(config.scheme_type));
+  if (config.has_scheme_type) {
+    settings.setValue("Theme/scheme_type",
+      utils::ColorPaletteWrapper::GetSchemeTypeId(config.scheme_type));
+  } else {
+    settings.remove("Theme/scheme_type");
+  }
   settings.sync();
 
   if (settings.status() != QSettings::NoError) {

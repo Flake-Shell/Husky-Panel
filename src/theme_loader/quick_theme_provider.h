@@ -113,6 +113,11 @@ class QuickThemeProvider : public QObject {
 
   void RefreshTheme();
   bool SetTheme(const QColor& accent_color, utils::ColorSchemeType type);
+  bool SetAccentColor(const QColor& accent_color);
+  bool SetSchemeType(utils::ColorSchemeType type);
+  bool ResetTheme();
+  void SetPersonalizationTheme(const QColor& seed_color,
+    utils::ColorSchemeType scheme_type, bool has_scheme_type);
   QColor GetAccentColor() const;
   QColor GetSeedColor() const;
   utils::ColorSchemeType GetSchemeType() const;
@@ -142,7 +147,17 @@ class QuickThemeProvider : public QObject {
   const QColor GetSecondary();
 
  private:
-  QColor accent_color_;  // Invalid when following the system
+  QColor accent_color_;  // Local override; invalid when following system/PM
+  utils::ColorSchemeType configured_scheme_type_ =
+    utils::ColorSchemeType::kTonalSpot;
+  bool has_configured_scheme_type_ = false;
+
+  // Values received from flake-personalization-manager over D-Bus.
+  QColor personalization_seed_color_;
+  utils::ColorSchemeType personalization_scheme_type_ =
+    utils::ColorSchemeType::kTonalSpot;
+  bool has_personalization_scheme_type_ = false;
+
   QColor seed_color_;  // The one in use
   utils::ColorSchemeType scheme_type_ = utils::ColorSchemeType::kTonalSpot;
 
@@ -180,6 +195,8 @@ class QuickThemeProvider : public QObject {
   QVariantAnimation transition_;
   bool is_transitioning_ = false;
 
+  QColor ResolveSeedColor() const;
+  utils::ColorSchemeType ResolveSchemeType() const;
   QList<QColor> GetCurrentColors() const;
   void ShowTransition(qreal progress);
   void SetTransitioning(bool is_transitioning);

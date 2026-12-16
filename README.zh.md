@@ -132,7 +132,7 @@ VERSION 1.0.0
 唯一的隐藏设置项是托盘图标，你需要右键状态栏的空白部分，这里有一项「配置面板...」菜单，点开即可看到配置面板，您可以在这里选择您想要显示在系统托盘上的图标。
 
 ### 通过D-Bus修改颜色
-强调色以及配色类型可以通过D-Bus修改，请参阅[D-Bus.zh.md](./docs/dbus/D-Bus.zh.md)。
+强调色以及配色类型可以通过D-Bus修改，请参阅[D-Bus.zh.md](./docs/dbus/D-Bus.zh.md)。当flake-personalization-manager可用时，面板也会跟随它的种子色和配色类型；不可用时继续跟随系统高亮色。
 
 <p align="right">(<a href="#readme-top">返回顶部</a>)</p>
 

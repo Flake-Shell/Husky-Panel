@@ -77,7 +77,7 @@ QString ThemeDBusService::GetSeed() const {
  * @brief Sets the color that all the others are generated from.
  *
  * @param color (const QString &) A color in #rrggbb format, a color name, or an
- *        empty string to follow the system.
+ *        empty string to follow flake-personalization-manager or the system.
  * @return void
  */
 
@@ -89,8 +89,10 @@ void ThemeDBusService::SetAccentColor(const QString& color) {
     return;
   }
 
-  Apply(name.isEmpty() ? QColor() : QColor::fromString(name),
-    theme_->GetSchemeType());
+  if (!theme_->SetAccentColor(
+      name.isEmpty() ? QColor() : QColor::fromString(name))) {
+    sendErrorReply(QDBusError::Failed, "Cannot write the theme config file.");
+  }
 }
 
 
@@ -110,11 +112,15 @@ void ThemeDBusService::SetSchemeType(const QString& type) {
     return;
   }
 
-  Apply(theme_->GetAccentColor(), parsed);
+  if (!theme_->SetSchemeType(parsed)) {
+    sendErrorReply(QDBusError::Failed, "Cannot write the theme config file.");
+  }
 }
 
 void ThemeDBusService::Reset() {
-  Apply(QColor(), utils::ColorSchemeType::kTonalSpot);
+  if (!theme_->ResetTheme()) {
+    sendErrorReply(QDBusError::Failed, "Cannot write the theme config file.");
+  }
 }
 
 
@@ -137,13 +143,6 @@ QMap<QString, QString> ThemeDBusService::GetColors() const {
 
 QStringList ThemeDBusService::ListSchemeTypes() const {
   return utils::ColorPaletteWrapper::GetSchemeTypeIds();
-}
-
-void ThemeDBusService::Apply(const QColor& accent_color,
-    utils::ColorSchemeType type) {
-  if (!theme_->SetTheme(accent_color, type)) {
-    sendErrorReply(QDBusError::Failed, "Cannot write the theme config file.");
-  }
 }
 
 QVariantMap ThemeDBusService::GetProperties() const {

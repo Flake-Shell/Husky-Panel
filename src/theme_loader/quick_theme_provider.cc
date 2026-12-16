@@ -78,7 +78,8 @@ QuickThemeProvider::QuickThemeProvider(QObject* parent) : QObject(parent) {
   LOG(INFO) << absl::StrCat("QuickThemeProvider constructer invoked!!");
   const ThemeConfig config = ThemeConfigHandler::GetThemeConfig();
   accent_color_ = config.accent_color;
-  scheme_type_ = config.scheme_type;
+  configured_scheme_type_ = config.scheme_type;
+  has_configured_scheme_type_ = config.has_scheme_type;
 
   transition_.setStartValue(0.0);
   transition_.setEndValue(1.0);
@@ -110,8 +111,8 @@ void QuickThemeProvider::RefreshTheme() {
   transition_from_ = GetCurrentColors();
 
   LOG(INFO) << absl::StrCat("Now refreshing palette for QML...");
-  seed_color_ = accent_color_.isValid() ? accent_color_ :
-    utils::ColorPaletteWrapper::GetSystemHighlightColor();
+  seed_color_ = ResolveSeedColor();
+  scheme_type_ = ResolveSchemeType();
   QString seed_color = seed_color_.name();
   bool is_dark = utils::ColorPaletteWrapper::IsDark();
 
@@ -141,6 +142,26 @@ void QuickThemeProvider::RefreshTheme() {
     transition_.start();
   }
   emit ThemeChanged();
+}
+
+QColor QuickThemeProvider::ResolveSeedColor() const {
+  if (accent_color_.isValid()) {
+    return accent_color_;
+  }
+  if (personalization_seed_color_.isValid()) {
+    return personalization_seed_color_;
+  }
+  return utils::ColorPaletteWrapper::GetSystemHighlightColor();
+}
+
+utils::ColorSchemeType QuickThemeProvider::ResolveSchemeType() const {
+  if (has_configured_scheme_type_) {
+    return configured_scheme_type_;
+  }
+  if (has_personalization_scheme_type_) {
+    return personalization_scheme_type_;
+  }
+  return utils::ColorSchemeType::kTonalSpot;
 }
 
 QList<QColor> QuickThemeProvider::GetCurrentColors() const {
@@ -200,14 +221,121 @@ QMap<QString, QColor> QuickThemeProvider::GetColors() const {
 
 bool QuickThemeProvider::SetTheme(const QColor& accent_color,
     utils::ColorSchemeType type) {
-  if (!ThemeConfigHandler::SetThemeConfig({accent_color, type})) {
+  ThemeConfig config;
+  config.accent_color = accent_color;
+  config.scheme_type = type;
+  config.has_scheme_type = true;
+  if (!ThemeConfigHandler::SetThemeConfig(config)) {
     return false;
   }
 
   accent_color_ = accent_color;
-  scheme_type_ = type;
+  configured_scheme_type_ = type;
+  has_configured_scheme_type_ = true;
   RefreshTheme();
   return true;
+}
+
+/**
+ * @brief Changes the local accent color, and saves the choice.
+ *
+ * @param accent_color (const QColor &) A valid color, or an invalid one to
+ *        follow flake-personalization-manager / the system highlight color.
+ * @return (bool) False if it could not be saved. Nothing is changed then.
+ */
+
+bool QuickThemeProvider::SetAccentColor(const QColor& accent_color) {
+  ThemeConfig config;
+  config.accent_color = accent_color;
+  config.scheme_type = configured_scheme_type_;
+  config.has_scheme_type = has_configured_scheme_type_;
+  if (!ThemeConfigHandler::SetThemeConfig(config)) {
+    return false;
+  }
+
+  accent_color_ = accent_color;
+  RefreshTheme();
+  return true;
+}
+
+/**
+ * @brief Changes the local scheme variant, and saves the choice.
+ *
+ * @param type (utils::ColorSchemeType) How to generate the colors.
+ * @return (bool) False if it could not be saved. Nothing is changed then.
+ */
+
+bool QuickThemeProvider::SetSchemeType(utils::ColorSchemeType type) {
+  ThemeConfig config;
+  config.accent_color = accent_color_;
+  config.scheme_type = type;
+  config.has_scheme_type = true;
+  if (!ThemeConfigHandler::SetThemeConfig(config)) {
+    return false;
+  }
+
+  configured_scheme_type_ = type;
+  has_configured_scheme_type_ = true;
+  RefreshTheme();
+  return true;
+}
+
+/**
+ * @brief Clears the local theme overrides.
+ *
+ * @details The panel follows flake-personalization-manager when it is
+ *          available, and otherwise falls back to the system highlight color.
+ * @return (bool) False if it could not be saved. Nothing is changed then.
+ */
+
+bool QuickThemeProvider::ResetTheme() {
+  const ThemeConfig config;
+  if (!ThemeConfigHandler::SetThemeConfig(config)) {
+    return false;
+  }
+
+  accent_color_ = QColor();
+  configured_scheme_type_ = utils::ColorSchemeType::kTonalSpot;
+  has_configured_scheme_type_ = false;
+  RefreshTheme();
+  return true;
+}
+
+/**
+ * @brief Applies the seed color and variant received from
+ *        flake-personalization-manager.
+ *
+ * @param seed_color (const QColor &) The seed color, or an invalid color when
+ *        the manager has none.
+ * @param scheme_type (utils::ColorSchemeType) The variant.
+ * @param has_scheme_type (bool) Whether @p scheme_type is available.
+ * @return void
+ */
+
+void QuickThemeProvider::SetPersonalizationTheme(const QColor& seed_color,
+    utils::ColorSchemeType scheme_type, bool has_scheme_type) {
+  QColor normalized_seed = seed_color;
+  if (normalized_seed.isValid()) {
+    normalized_seed.setAlpha(255);
+  } else {
+    normalized_seed = QColor();
+  }
+
+  const QColor previous_seed = seed_color_;
+  const utils::ColorSchemeType previous_type = scheme_type_;
+  personalization_seed_color_ = normalized_seed;
+  has_personalization_scheme_type_ = has_scheme_type;
+  personalization_scheme_type_ = has_scheme_type ?
+    scheme_type : utils::ColorSchemeType::kTonalSpot;
+
+  if (ResolveSeedColor().rgba() == previous_seed.rgba() &&
+      ResolveSchemeType() == previous_type) {
+    return;
+  }
+
+  LOG(INFO) << absl::StrCat("Applying the theme from ",
+    "flake-personalization-manager.");
+  RefreshTheme();
 }
 
 QColor QuickThemeProvider::GetAccentColor() const {

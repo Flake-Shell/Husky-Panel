@@ -71,7 +71,6 @@ class ThemeDBusService : public QObject, protected QDBusContext {
   QuickThemeProvider* theme_ = nullptr;
   QVariantMap announced_;
 
-  void Apply(const QColor& accent_color, utils::ColorSchemeType type);
   QVariantMap GetProperties() const;
   void OnThemeChanged();
 };

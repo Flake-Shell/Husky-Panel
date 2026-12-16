@@ -11,15 +11,26 @@ All the colors are generated from one accent color with [Material Color Utilitie
 ## Members & Signatures
 | Member | Signature | Description |
 | --- | --- | --- |
-| `SetAccentColor` | `s` | `#rrggbb`, a color name, or empty `""` to follow the system highlight color |
+| `SetAccentColor` | `s` | `#rrggbb`, a color name, or empty `""` to follow flake-personalization-manager (or the system highlight color when it is not available) |
 | `SetSchemeType` | `s` | One of `ListSchemeTypes`: `tonal-spot`, `content`, `vibrant`, `expressive`, `fidelity`, `fruit-salad`, `monochrome`, `neutral`, `rainbow` |
-| `Reset` | | Back to the system highlight color and `tonal-spot` |
+| `Reset` | | Clear the local overrides: follow flake-personalization-manager when available, otherwise the system highlight color and `tonal-spot` |
 | `GetColors` | `→ a{ss}` | Every color in use, e.g. `primary` → `#rrggbb` (`#aarrggbb` for translucent ones) |
 | `ListSchemeTypes` | `→ as` | The available scheme types |
-| `AccentColor`, `SchemeType`, `Seed` | properties | Read only. `Seed` is the accent color in use, also when following the system. They emit `PropertiesChanged` |
+| `AccentColor`, `SchemeType`, `Seed` | properties | Read only. `Seed` is the seed color in use, also when following the system or flake-personalization-manager. They emit `PropertiesChanged` |
 | `Changed` | signal | The colors were regenerated |
 
 Invalid arguments get an `org.freedesktop.DBus.Error.InvalidArgs` reply, and change nothing.
+
+## Following Flake Personalization Manager
+The panel also follows the seed color and scheme variant of flake-personalization-manager (`org.flake.PersonalizationManager`, `/org/flake/PersonalizationManager`, interface `org.flake.PersonalizationManager`). On startup it reads `SeedColor` and `Variant` asynchronously and subscribes to `SeedChanged`, `VariantChanged`, and `PropertiesChanged`; every change regenerates the panel colors automatically.
+
+All these D-Bus calls are asynchronous. If flake-personalization-manager is not installed, the requests fail in the background and the panel keeps reading the system highlight color and its local configuration.
+
+Priority, per value:
+- **Seed color**: `SetAccentColor` → `SeedColor` of flake-personalization-manager → system highlight color
+- **Scheme type**: `SetSchemeType` → `Variant` of flake-personalization-manager → `tonal-spot`
+
+When the wallpaper is set (for example through flake-desktop-panel), flake-personalization-manager recomputes the seed color and the panel updates itself through the signals above.
 
 ## Example
 ```sh

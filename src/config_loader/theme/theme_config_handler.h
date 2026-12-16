@@ -28,6 +28,9 @@ namespace loader {
 struct ThemeConfig {
   QColor accent_color;  // Invalid when following the system
   utils::ColorSchemeType scheme_type = utils::ColorSchemeType::kTonalSpot;
+  // False when no scheme type was explicitly chosen, so the external
+  // personalization manager can provide the variant.
+  bool has_scheme_type = false;
 };
 
 class ThemeConfigHandler {
