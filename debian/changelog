@@ -1,3 +1,11 @@
+husky-panel (1.0.5-flake1) unstable; urgency=medium
+
+  * Follow the seed color and scheme variant of flake-personalization-manager over D-Bus.
+  * Refresh the panel colors smoothly when the seed color or variant changes.
+  * Keep the system highlight color as the fallback when flake-personalization-manager is not available.
+
+ -- CharOfString <root@charofstring.cc>  Wed, 16 Dec 2026 03:33:24 -0600
+
 husky-panel (1.0.4-flake1) unstable; urgency=medium
 
   * Fixed the issue of freezing when BlueZ does not exist.

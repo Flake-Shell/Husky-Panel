@@ -1,7 +1,7 @@
 # Maintainer: CharOfString <root@charofstring.cc>
 
 pkgname=husky-panel
-pkgver=1.0.4
+pkgver=1.0.5
 pkgrel=1
 pkgdesc="A monolithic bar for Linux desktop"
 arch=('x86_64' 'aarch64')

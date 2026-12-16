@@ -1,5 +1,5 @@
 %global app_name    husky-panel
-%global app_version 1.0.4
+%global app_version 1.0.5
 
 # Bazel compiles in a sandbox, so rpmbuild cannot collect the sources for the
 # debugsource package and would fail on it being empty.
@@ -62,6 +62,11 @@ Plasma 6 / KWin.
 %{_datadir}/kwin/scripts/marcus-app-bridge/
 
 %changelog
+* Wed Dec 16 2026 CharOfString <root@charofstring.cc> - 1.0.5-1
+- Follow the seed color and scheme variant of flake-personalization-manager over D-Bus.
+- Refresh the panel colors smoothly when the seed color or variant changes.
+- Keep the system highlight color as the fallback when flake-personalization-manager is not available.
+
 * Sat Dec 12 2026 CharOfString <root@charofstring.cc> - 1.0.4-1
 - Fixed the issue of freezing when BlueZ does not exist.
 - Hide battery icon if battery is not available.
