@@ -66,6 +66,9 @@ class NetworkControlHandler : public QObject {
     READ GetWlanIcon
     NOTIFY StatusChanged)
 
+  Q_PROPERTY(bool canToggleWireless READ CanToggleWireless CONSTANT)
+  Q_PROPERTY(bool canManageWlan READ CanManageWlan NOTIFY WlanChanged)
+
   // ---- General ----
   Q_PROPERTY(bool airplaneModeEnabled
     READ GetAirplaneModeEnabled
@@ -165,6 +168,8 @@ class NetworkControlHandler : public QObject {
    * @return bool.
    */
   bool GetAirplaneModeEnabled() const;
+  bool CanToggleWireless() const;
+  bool CanManageWlan() const;
 
   /**
    * @brief Returns the list of known Wi-Fi devices.

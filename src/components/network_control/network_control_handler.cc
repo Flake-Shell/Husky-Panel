@@ -73,6 +73,14 @@ QString NetworkControlHandler::GetWlanIcon() const {
   return network_control_->GetWlanIcon();
 }
 
+bool NetworkControlHandler::CanToggleWireless() const {
+  return network_control_->CanToggleWireless();
+}
+
+bool NetworkControlHandler::CanManageWlan() const {
+  return network_control_->CanManageWlan();
+}
+
 bool NetworkControlHandler::GetAirplaneModeEnabled() const {
   return network_control_->IsAirplaneModeEnabled();
 }
@@ -166,6 +174,7 @@ void NetworkControlHandler::setHotspotConfig(const QString& name,
 
 void NetworkControlHandler::openSystemNetworkManager() {
   QString cmd = backend::NetworkControl::GetNetworkManagerDialogCommand();
+  if (cmd.isEmpty()) return;
   LOG(INFO) << absl::StrCat("Launching network manager dialog: ",
     cmd.toStdString());
   QProcess::startDetached(

@@ -4,8 +4,8 @@ package(default_visibility = ["//src:__subpackages__"])
 
 qt_cc_library(
     name = "network_control",
-    srcs = ["network_control.cc"],
-    hdrs = ["network_control.h"],
+    srcs = ["network_control.cc", "freebsd_wifi.cc", "network_control_freebsd.cc"],
+    hdrs = ["network_control.h", "freebsd_wifi.h"],
     deps = [
         "//src/utils:dbus_def",
         "@abseil-cpp//absl/log",

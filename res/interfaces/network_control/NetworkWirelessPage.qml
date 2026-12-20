@@ -97,6 +97,7 @@ Item {
         Md3Switch {
           id: airplaneSwitch
           checked: root.isAirplane
+          enabled: NetworkHandler.canToggleWireless  // qmllint disable unqualified
           onToggled: NetworkHandler.setAirplaneMode(!root.isAirplane) // qmllint disable unqualified
         }
       }
@@ -244,6 +245,7 @@ Item {
 
         Md3Switch {
           checked: NetworkHandler.wlanDeviceEnabled  // qmllint disable unqualified
+          enabled: NetworkHandler.canToggleWireless  // qmllint disable unqualified
           onToggled: NetworkHandler.setWlanDeviceEnabled( // qmllint disable unqualified
             !NetworkHandler.wlanDeviceEnabled)           // qmllint disable unqualified
         }
@@ -251,6 +253,15 @@ Item {
     }
 
     Item { width: 1; height: 12 }
+
+    Text {
+      x: 16
+      width: parent.width - 32
+      visible: root.showList && !NetworkHandler.canManageWlan  // qmllint disable unqualified
+      text: NetworkTranslator.Tr("WifiControlRequiresAccess")
+      color: Theme.surface_variant_fg  // qmllint disable unqualified
+      wrapMode: Text.WordWrap
+    }
 
     // Current wlan
     Text {
@@ -364,6 +375,7 @@ Item {
         // Disconnect button
         NetActionButton {
           buttonText: NetworkTranslator.Tr("Disconnect")
+          enabled: NetworkHandler.canManageWlan  // qmllint disable unqualified
           onActionClicked: NetworkHandler.disconnectWlan(  // qmllint disable unqualified
             NetworkHandler.currentWlanNetwork["devicePath"] ?? "")  // qmllint disable unqualified
         }
@@ -488,7 +500,7 @@ Item {
                   if (s === "connecting") return NetworkTranslator.Tr("Connecting")
                   return NetworkTranslator.Tr("Connect")
                 }
-                enabled: netItem.modelData["status"] !== "connecting"
+                enabled: NetworkHandler.canManageWlan && netItem.modelData["status"] !== "connecting"  // qmllint disable unqualified
                 onActionClicked: {
                   NetworkHandler.connectWlan(  // qmllint disable unqualified
                     netItem.modelData["apPath"], "")

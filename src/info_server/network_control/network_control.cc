@@ -22,6 +22,8 @@
 #include <QDBusReply>
 #include <QUuid>
 #include <QProcess>
+#include <QStandardPaths>
+#include <QThread>
 
 #include <algorithm>
 
@@ -46,7 +48,34 @@ using NmSettingsMap = QMap<QString, QVariantMap>;
 
 NetworkControl::NetworkControl(QObject* parent)
     : QObject(parent), bus_(QDBusConnection::systemBus()) {
+#if defined(__FreeBSD__)
+  InitializeFreeBsdWifi();
+#else
   Initialize();
+#endif
+}
+
+NetworkControl::~NetworkControl() {
+#if defined(__FreeBSD__)
+  wifi_thread_->quit();
+  wifi_thread_->wait();
+#endif
+}
+
+bool NetworkControl::CanToggleWireless() const {
+#if defined(__FreeBSD__)
+  return false;
+#else
+  return true;
+#endif
+}
+
+bool NetworkControl::CanManageWlan() const {
+#if defined(__FreeBSD__)
+  return wifi_control_available_;
+#else
+  return true;
+#endif
 }
 
 void NetworkControl::Initialize() {
@@ -123,6 +152,14 @@ QString NetworkControl::GetSelectedWlanDevice() const {
 }
 
 bool NetworkControl::IsSelectedWlanDeviceEnabled() const {
+#if defined(__FreeBSD__)
+  for (const auto& device : wlan_devices_) {
+    const auto info = device.toMap();
+    if (info.value("path") == selected_wlan_device_path_)
+      return info.value("enabled").toBool();
+  }
+  return false;
+#else
   QVariant state = GetNmProperty(
     selected_wlan_device_path_,
     DBUS_NETWORK_MANAGER_DEVICE_INTERFACE,
@@ -131,6 +168,7 @@ bool NetworkControl::IsSelectedWlanDeviceEnabled() const {
   return s != NC_DEVICE_STATE_UNAVAILABLE
       && s != NC_DEVICE_STATE_UNMANAGED
       && s != NC_DEVICE_STATE_UNKNOWN;
+#endif
 }
 
 QVariantMap NetworkControl::GetCurrentWlanNetwork() const {
@@ -155,6 +193,7 @@ QString NetworkControl::GetHotspotPassword() const { return hotspot_password_; }
 // ---------------------------------------------------------------------------
 
 void NetworkControl::SetAirplaneMode(bool enabled) {
+  if (!CanToggleWireless()) return;
   QDBusInterface nm(DBUS_NETWORK_MANAGER_SERVICE,
     DBUS_NETWORK_MANAGER_PATH,
     DBUS_PROPERTIES_INTERFACE,
@@ -170,13 +209,30 @@ void NetworkControl::SetAirplaneMode(bool enabled) {
 }
 
 void NetworkControl::SelectWlanDevice(const QString& device_path) {
+#if defined(__FreeBSD__)
+  if (device_path == selected_wlan_device_path_) return;
+  const bool found = std::any_of(wlan_devices_.cbegin(), wlan_devices_.cend(),
+    [&device_path](const auto& entry) { return entry.toMap().value("path") == device_path; });
+  if (!found) return;
+  selected_wlan_device_path_ = device_path;
+  available_wlan_networks_.clear();
+  current_wlan_network_.clear();
+  wifi_control_available_ = false;
+  pending_connect_ap_path_.clear();
+  failed_wifi_ap_.clear();
+  last_wifi_scan_.invalidate();
+  emit WlanChanged();
+  RefreshFreeBsdWifi();
+#else
   if (device_path == selected_wlan_device_path_) return;
   selected_wlan_device_path_ = device_path;
   RefreshWlanData();
   emit WlanChanged();
+#endif
 }
 
 void NetworkControl::SetWlanDeviceEnabled(bool enabled) {
+  if (!CanToggleWireless()) return;
   if (selected_wlan_device_path_.isEmpty()) return;
 
   QDBusInterface dev(DBUS_NETWORK_MANAGER_SERVICE,
@@ -193,6 +249,7 @@ void NetworkControl::SetWlanDeviceEnabled(bool enabled) {
   emit WlanChanged();
 }
 
+#if !defined(__FreeBSD__)
 void NetworkControl::ConnectWlan(const QString& ap_path,
     const QString& password) {
   if (selected_wlan_device_path_.isEmpty()) return;
@@ -317,6 +374,8 @@ void NetworkControl::DisconnectWlan(const QString& device_path) {
   dev.call("Disconnect");
 }
 
+#endif
+
 void NetworkControl::DisconnectEthernet(const QString& device_path) {
   if (device_path.isEmpty()) return;
   QDBusInterface dev(DBUS_NETWORK_MANAGER_SERVICE,
@@ -435,6 +494,10 @@ void NetworkControl::SetHotspotConfig(const QString& name,
 
 // static
 QString NetworkControl::GetNetworkManagerDialogCommand() {
+#if defined(__FreeBSD__)
+  return QStandardPaths::findExecutable(QStringLiteral("wpa_gui")).isEmpty()
+    ? QString{} : QStringLiteral("wpa_gui");
+#else
   // Try plasma-nm (KDE), then nm-connection-editor, then KCM fallback
   static const QStringList candidates = {
     QStringLiteral("plasma-nm"),
@@ -451,6 +514,7 @@ QString NetworkControl::GetNetworkManagerDialogCommand() {
       return cmd;
   }
   return QStringLiteral("kcmshell6 kcm_networkmanagement");
+#endif
 }
 
 // ---------------------------------------------------------------------------

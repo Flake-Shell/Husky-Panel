@@ -106,6 +106,10 @@ en_us = Available Networks
 zh_cn = 无可用网络
 en_us = No available network found.
 
+[WifiControlRequiresAccess]
+zh_cn = 控制 Wi-Fi 需要访问 wpa_supplicant。
+en_us = Wi-Fi control requires access to wpa_supplicant.
+
 [AirplaneModeOn]
 zh_cn = 飞行模式已开启
 en_us = Airplane mode is on.

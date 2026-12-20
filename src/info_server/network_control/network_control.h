@@ -60,6 +60,7 @@
 #define NC_SEC_ENTERPRISE   "enterprise"
 
 #include <QDBusConnection>
+#include <QElapsedTimer>
 #include <QDBusObjectPath>
 #include <QObject>
 #include <QString>
@@ -67,11 +68,15 @@
 #include <QVariantList>
 #include <QVariantMap>
 
+class QThread;
+
 namespace panel {
 namespace backend {
 
+struct FreeBsdWifiSnapshot;
+
 /**
- * @brief Monitors and controls network interfaces via NetworkManager D-Bus API.
+ * @brief Monitors and controls network interfaces using the platform network service.
  *
  * @details Exposes Wi-Fi, Ethernet, and hotspot data and supports
  *          connect/disconnect operations. All D-Bus callbacks are connected
@@ -84,7 +89,10 @@ class NetworkControl : public QObject {
 
  public:
   explicit NetworkControl(QObject* parent = nullptr);
-  ~NetworkControl() override = default;
+  ~NetworkControl() override;
+
+  bool CanToggleWireless() const;
+  bool CanManageWlan() const;
 
   // ---- Status bar icon helpers ----
 
@@ -140,7 +148,7 @@ class NetworkControl : public QObject {
   QVariantList GetWlanDevices() const;
 
   /**
-   * @brief Returns the D-Bus object path of the selected Wi-Fi device.
+   * @brief Returns the platform identifier of the selected Wi-Fi device.
    * @return QString.
    */
   QString GetSelectedWlanDevice() const;
@@ -333,6 +341,18 @@ class NetworkControl : public QObject {
       const QString& security_category);
 
  private:
+#if defined(__FreeBSD__)
+  void InitializeFreeBsdWifi();
+  void RefreshFreeBsdWifi();
+  void ApplyFreeBsdWifi(const FreeBsdWifiSnapshot& snapshot);
+  QThread* wifi_thread_ = nullptr;
+  QObject* wifi_worker_ = nullptr;
+  QElapsedTimer last_wifi_scan_;
+  QString failed_wifi_ap_;
+  bool wifi_refresh_pending_ = false;
+  bool wifi_control_available_ = false;
+#endif
+
   void Initialize();
   void RefreshDevices();
   void RefreshWlanData();

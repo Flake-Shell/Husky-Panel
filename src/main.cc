@@ -41,7 +41,9 @@
 
 #include "src/components/app_indicator/app_indicator.h"
 #include "src/components/battery_indicator/battery_indicator.h"
+#if !defined(__FreeBSD__)
 #include "src/components/wlan_indicator/wlan_indicator.h"
+#endif
 #include "src/font_loader/font_loader.h"
 #include "src/components/app_drawer/app_info_wrapper.h"
 #include "src/components/app_drawer/app_launcher.h"
@@ -219,10 +221,12 @@ void InjectEngineContext(QGuiApplication& application,
     battery_indicator);
   LOG(INFO) << absl::StrCat("Successfully injected battery handler!!");
 
+#if !defined(__FreeBSD__)
   LOG(INFO) << absl::StrCat("Initializing WLAN handler...");
   auto* wlan_indicator = new panel::frontend::WLANIndicator(&application);
   target.rootContext()->setContextProperty("WLANProvider", wlan_indicator);
   LOG(INFO) << absl::StrCat("Successfully injected WLAN handler!!");
+#endif
 
   LOG(INFO) << absl::StrCat("Initializing system tray handler...");
   auto* tray_handler = new panel::frontend::SystemTrayHandler(&application);

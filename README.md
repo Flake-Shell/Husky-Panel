@@ -146,6 +146,15 @@ Most usage of this bar is pretty straight forward, you just click on the icons o
 
 The only hidden menu is for system tray icons. You need to right click on the spare space on the status bar, there is an option called "Configure panel...", that will open a new window, inside there is a system tray icon config, you may choose any items of the tray icons that you would like to hide.
 
+### Wi-Fi on FreeBSD
+
+The Wi-Fi indicator and flyout use the system `wpa_supplicant` via its control
+socket in `/var/run/wpa_supplicant`. The desktop user needs access to the socket
+for Wi-Fi status, scanning, connecting and disconnecting. Open, WPA2 Personal,
+WPA3 Personal, and matching saved enterprise profiles are supported. New
+credentials are passed directly to `wpa_supplicant` and stay in memory for its
+current session. FreeBSD continues to manage the interface and IP configuration.
+
 ### Colors over D-Bus
 The accent color and the way the other colors are generated from it can be changed over D-Bus, please refer to [D-Bus.md](./docs/dbus/D-Bus.md). The panel also follows the seed color and variant of flake-personalization-manager when it is available, and keeps following the system highlight color when it is not.
 

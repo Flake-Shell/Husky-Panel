@@ -141,6 +141,14 @@ pkg add dist/husky-panel-*-freebsd15-amd64-qt*.pkg
 
 唯一的隐藏设置项是托盘图标，你需要右键状态栏的空白部分，这里有一项「配置面板...」菜单，点开即可看到配置面板，您可以在这里选择您想要显示在系统托盘上的图标。
 
+### FreeBSD Wi-Fi
+
+Wi-Fi 指示器和弹窗通过 `/var/run/wpa_supplicant` 下的控制 socket 读取状态、
+扫描、连接或断开。桌面用户需要有权访问对应 socket。支持开放网络、
+WPA2 Personal、WPA3 Personal，以及匹配的现有企业网络配置。新输入的凭证
+直接交给 `wpa_supplicant`，保存在该进程的当前会话中。网卡和 IP 配置仍由
+FreeBSD 管理。
+
 ### 通过D-Bus修改颜色
 强调色以及配色类型可以通过D-Bus修改，请参阅[D-Bus.zh.md](./docs/dbus/D-Bus.zh.md)。当flake-personalization-manager可用时，面板也会跟随它的种子色和配色类型；不可用时继续跟随系统高亮色。
 

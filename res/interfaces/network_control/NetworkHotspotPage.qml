@@ -85,6 +85,7 @@ Item {
 
         Md3Switch {
           checked: root.isAirplane
+          enabled: NetworkHandler.canToggleWireless  // qmllint disable unqualified
           onToggled: NetworkHandler.setAirplaneMode(!root.isAirplane)  // qmllint disable unqualified
         }
       }
