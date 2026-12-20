@@ -145,7 +145,7 @@ pkg add dist/husky-panel-*-freebsd15-amd64-qt*.pkg
 
 Wi-Fi 指示器和弹窗通过 `/var/run/wpa_supplicant` 下的控制 socket 读取状态、
 扫描、连接或断开。桌面用户需要有权访问对应 socket。支持开放网络、
-WPA2 Personal、WPA3 Personal，以及匹配的现有企业网络配置。新输入的凭证
+WPA2 Personal、WPA3 Personal（需 wpa_supplicant 支持 SAE），以及匹配的现有企业网络配置。新输入的凭证
 直接交给 `wpa_supplicant`，保存在该进程的当前会话中。网卡和 IP 配置仍由
 FreeBSD 管理。
 

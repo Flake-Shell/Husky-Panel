@@ -17,6 +17,7 @@
 #include <QTemporaryDir>
 #include <QVariantMap>
 
+#include <algorithm>
 #include <cstring>
 #include <memory>
 
@@ -241,6 +242,8 @@ WifiConnectionResult ConnectFreeBsdWifi(const QString& device,
   const bool personal = access_point.flags.contains("PSK");
   const bool sae = !personal && access_point.flags.contains("SAE");
   const bool secured = personal || sae;
+  if (sae && !supplicant.Request("GET_CAPABILITY key_mgmt")
+      .simplified().split(' ').contains("SAE")) return Result::Failed;
   const bool open = access_point.flags.contains("[ESS]") &&
     !access_point.flags.contains("WPA") && !access_point.flags.contains("RSN") &&
     !access_point.flags.contains("WEP") && !access_point.flags.contains("OWE") &&
@@ -279,9 +282,12 @@ WifiConnectionResult ConnectFreeBsdWifi(const QString& device,
   const auto pass = password.toUtf8();
   const bool hex_psk = personal && pass.size() == 64
     && QByteArray::fromHex(pass).toHex() == pass.toLower();
-  if (secured && (!hex_psk && ((personal && pass.size() < 8) ||
-        pass.size() > 63 || pass.contains('\0') || pass.contains('\n') ||
-        pass.contains('\r')))) return Result::Failed;
+  const bool control_chars = std::any_of(pass.cbegin(), pass.cend(),
+    [](unsigned char byte) { return byte < 32 || byte == 127; });
+  if (secured && !hex_psk &&
+      ((personal && pass.size() < 8) || pass.size() > 63 || control_chars)) {
+    return Result::Failed;
+  }
 
   bool valid = false;
   const int id = supplicant.Request("ADD_NETWORK").trimmed().toInt(&valid);
