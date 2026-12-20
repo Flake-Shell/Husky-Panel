@@ -81,15 +81,9 @@ def _library(rctx, name, includes, version, defines = [], linkopts = [], deps = 
     system_includes = []
     repo_includes = []
     for include in includes:
-        if not rctx.path(include).exists:
+        if include in builtin_dirs or not rctx.path(include).exists:
             continue
-        # FreeBSD's pkgconf treats LOCALBASE as a system path, but the built-in
-        # Clang driver does not search there by default.
-        if include == "/usr/local/include" and rctx.os.name.startswith("freebsd"):
-            system_includes.append(include)
-        elif include in builtin_dirs:
-            continue
-        elif any([include.startswith(d + "/") for d in builtin_dirs]):
+        if any([include.startswith(d + "/") for d in builtin_dirs]):
             system_includes.append(include)
         else:
             # Bazel rejects other absolute paths, so bring them in as inputs.
@@ -126,7 +120,7 @@ system_cc_library(
 def _pkg_config_library(rctx, name, package):
     version = _query(rctx, ["--modversion", package])
     freebsd = rctx.os.name.startswith("freebsd")
-    flags = _query(rctx, (["--keep-system-cflags"] if freebsd else []) + ["--cflags", package])
+    flags = _query(rctx, ["--cflags", package])
     libs = _query(rctx, (["--keep-system-libs"] if freebsd else []) + ["--libs", package])
     if version == None or flags == None or libs == None:
         return _missing(name, (

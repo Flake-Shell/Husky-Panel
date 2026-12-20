@@ -11,6 +11,10 @@ common --enable_platform_specific_config
 build:linux --linkopt=-fuse-ld=bfd
 build:linux --nostart_end_lib
 
+# FreeBSD Ports installs third-party headers here, including OpenGL headers
+# referenced by Qt's public headers.
+build:freebsd --copt=-isystem --copt=/usr/local/include
+
 # Do not leak the caller's PATH/LD_LIBRARY_PATH into actions.
 common --incompatible_strict_action_env
 
