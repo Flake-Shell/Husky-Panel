@@ -17,7 +17,7 @@ jobs:
         uses: vmactions/freebsd-vm@v1
         with:
           release: "15.1"
-          mem: 6144
+          mem: 10240
           sync: rsync
           prepare: |
             set -e
@@ -26,7 +26,7 @@ jobs:
             pkg install -y -r FreeBSD-ports bazel9 bash pkgconf glib kf6-kservice libdbusmenu-lxqt libxcb libxkbcommon plasma6-layer-shell-qt pulseaudio qt6-base qt6-declarative qt6-wayland wayland wayland-protocols
           run: |
             set -e
-            ./scripts/build_freebsd.sh
+            ./scripts/build_freebsd.sh --jobs=2
             ./scripts/verify_package.sh dist/*.pkg
 
       - uses: actions/upload-artifact@v7

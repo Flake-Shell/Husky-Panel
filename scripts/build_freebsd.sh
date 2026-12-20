@@ -23,7 +23,7 @@ mkdir -p "$dist"
 work=$(mktemp -d "$dist/.package.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 
-JAVA_HOME=${JAVA_HOME:-/usr/local/openjdk21} ./scripts/package_build.sh --shell_executable="$BASH"
+JAVA_HOME=${JAVA_HOME:-/usr/local/openjdk21} ./scripts/package_build.sh --shell_executable="$BASH" "$@"
 ./scripts/install.sh --prefix /usr/local --destdir "$work/stage"
 mkdir -p "$work/stage/usr/local/share/licenses/$name"
 install -m 644 COPYING "$work/stage/usr/local/share/licenses/$name/COPYING"
