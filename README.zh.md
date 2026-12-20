@@ -126,6 +126,16 @@ VERSION 1.0.0
 
 
 <!-- USAGE EXAMPLES -->
+### FreeBSD 安装包
+
+在 FreeBSD 15（amd64）上，从 `latest` 软件包仓库安装构建依赖，再运行打包脚本。安装包生成在 `dist/`。
+
+```sh
+pkg install bazel9 bash pkgconf glib kf6-kservice libdbusmenu-lxqt libxcb libxkbcommon plasma6-layer-shell-qt pulseaudio qt6-base qt6-declarative qt6-wayland wayland wayland-protocols
+./scripts/build_freebsd.sh
+pkg add dist/husky-panel-*-freebsd15-amd64.pkg
+```
+
 ## 如何使用
 状态栏的绝大多数功能都是很直截了当的，只需要点击状态栏上的图标，对应的弹窗就会飞出来，工具都在里面。
 

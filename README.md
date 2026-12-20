@@ -131,6 +131,16 @@ Please read the build instructions:
 
 
 <!-- USAGE EXAMPLES -->
+### FreeBSD package
+
+On FreeBSD 15 (amd64), install the build dependencies from the `latest` package repository, then run the packaging script. The package is written to `dist/`.
+
+```sh
+pkg install bazel9 bash pkgconf glib kf6-kservice libdbusmenu-lxqt libxcb libxkbcommon plasma6-layer-shell-qt pulseaudio qt6-base qt6-declarative qt6-wayland wayland wayland-protocols
+./scripts/build_freebsd.sh
+pkg add dist/husky-panel-*-freebsd15-amd64.pkg
+```
+
 ## Usage
 Most usage of this bar is pretty straight forward, you just click on the icons on the status bar and a flyout will pop out.
 
