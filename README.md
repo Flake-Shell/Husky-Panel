@@ -133,12 +133,12 @@ Please read the build instructions:
 <!-- USAGE EXAMPLES -->
 ### FreeBSD package
 
-On FreeBSD 15 (amd64), install the build dependencies from the `latest` package repository, then run the packaging script. The package is written to `dist/`.
+On FreeBSD 15 (amd64), use the same package repository for Husky Panel and Qt. The release provides separate builds for `quarterly` and `latest`, with the Qt version in each filename. For a local build against your installed Qt, run the commands below from the checkout root. The package is written to `dist/`.
 
 ```sh
 pkg install bazel9 bash pkgconf glib kf6-kservice libdbusmenu-lxqt libxcb libxkbcommon plasma6-layer-shell-qt pulseaudio qt6-base qt6-declarative qt6-wayland wayland wayland-protocols
 ./scripts/build_freebsd.sh
-pkg add dist/husky-panel-*-freebsd15-amd64.pkg
+pkg add dist/husky-panel-*-freebsd15-amd64-qt*.pkg
 ```
 
 ## Usage

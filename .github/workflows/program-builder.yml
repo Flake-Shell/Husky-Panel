@@ -301,7 +301,9 @@ jobs:
             echo "| Ubuntu 26.04 | \`*+ubuntu26.04_amd64.deb\` | \`*+ubuntu26.04_arm64.deb\` |"
             echo "| Fedora 45 | \`*.fc45.x86_64.rpm\` | \`*.fc45.aarch64.rpm\` |"
             echo "| Arch Linux | \`*-x86_64.pkg.tar.zst\` | \`*-aarch64.pkg.tar.zst\` |"
-            echo "| FreeBSD 15 | \`*-freebsd15-amd64.pkg\` | — |"
+            echo "| FreeBSD 15 | \`*-freebsd15-amd64-qt*.pkg\` | — |"
+            echo
+            echo "For FreeBSD, choose the package that matches your Qt version and package repository (quarterly or latest)."
           } > notes.md
           tee -a "$GITHUB_STEP_SUMMARY" < notes.md
 

@@ -128,12 +128,12 @@ VERSION 1.0.0
 <!-- USAGE EXAMPLES -->
 ### FreeBSD 安装包
 
-在 FreeBSD 15（amd64）上，从 `latest` 软件包仓库安装构建依赖，再运行打包脚本。安装包生成在 `dist/`。
+在 FreeBSD 15（amd64）上，请为 Husky Panel 选择与已安装 Qt 匹配的包。Release 分别提供 `quarterly` 和 `latest` 的安装包，文件名包含 Qt 版本。也可以在源码目录运行以下命令，用本机的 Qt 打包，产物位于 `dist/`。
 
 ```sh
 pkg install bazel9 bash pkgconf glib kf6-kservice libdbusmenu-lxqt libxcb libxkbcommon plasma6-layer-shell-qt pulseaudio qt6-base qt6-declarative qt6-wayland wayland wayland-protocols
 ./scripts/build_freebsd.sh
-pkg add dist/husky-panel-*-freebsd15-amd64.pkg
+pkg add dist/husky-panel-*-freebsd15-amd64-qt*.pkg
 ```
 
 ## 如何使用

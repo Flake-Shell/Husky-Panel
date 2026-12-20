@@ -16,6 +16,18 @@ if [[ ! $pkgver =~ ^[0-9][0-9A-Za-z._]*$ || ! $pkgrel =~ ^[1-9][0-9]*$ ]]; then
     exit 1
 fi
 
+branch=${FREEBSD_PKG_BRANCH:-}
+case "$branch" in
+    ""|quarterly|latest) ;;
+    *) echo "Unknown FreeBSD package repository branch: $branch" >&2; exit 1 ;;
+esac
+
+qt_version=$(pkg-config --modversion Qt6Core)
+if [[ ! $qt_version =~ ^6\.[0-9]+\.[0-9]+$ ]]; then
+    echo "Invalid Qt version: $qt_version" >&2
+    exit 1
+fi
+
 version=${pkgver}_${pkgrel}
 release=$(freebsd-version -u)
 dist="$PWD/dist"
@@ -41,6 +53,7 @@ prefix: "/usr/local"
 categories: ["x11"]
 licenselogic: "single"
 licenses: ["GPLv3"]
+annotations: { qt_version: "$qt_version" }
 deps: {
 MANIFEST
     for dependency in glib kf6-kservice libdbusmenu-lxqt libxcb libxkbcommon plasma6-layer-shell-qt pulseaudio qt6-base qt6-declarative qt6-wayland wayland; do
@@ -55,4 +68,5 @@ MANIFEST
     find . -type f | LC_ALL=C sort | sed 's|^\./||'
 } > "$work/plist"
 pkg create -m "$work" -r "$work/stage" -p "$work/plist" -o "$work"
-mv -- "$work/$name-$version.pkg" "$dist/$name-$version-freebsd${release%%.*}-$(uname -m).pkg"
+package="$name-$version-freebsd${release%%.*}-$(uname -m)-qt$qt_version${branch:+-$branch}.pkg"
+mv -- "$work/$name-$version.pkg" "$dist/$package"

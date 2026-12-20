@@ -8,30 +8,37 @@ permissions:
 
 jobs:
   build:
-    name: FreeBSD 15 (amd64)
+    name: FreeBSD 15 (amd64, ${{ matrix.branch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: [quarterly, latest]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - name: Build and verify the FreeBSD package
         uses: vmactions/freebsd-vm@v1
+        env:
+          FREEBSD_PKG_BRANCH: ${{ matrix.branch }}
         with:
           release: "15.1"
           mem: 10240
           sync: rsync
+          envs: FREEBSD_PKG_BRANCH
           prepare: |
             set -e
             mkdir -p /usr/local/etc/pkg/repos
-            echo 'FreeBSD-ports: { url: "pkg+https://pkg.FreeBSD.org/${ABI}/latest" }' > /usr/local/etc/pkg/repos/flake-build.conf
+            printf 'FreeBSD-ports: { url: "pkg+https://pkg.FreeBSD.org/${ABI}/%s" }\n' "$FREEBSD_PKG_BRANCH" > /usr/local/etc/pkg/repos/flake-build.conf
             pkg install -y -r FreeBSD-ports bazel9 bash pkgconf glib kf6-kservice libdbusmenu-lxqt libxcb libxkbcommon plasma6-layer-shell-qt pulseaudio qt6-base qt6-declarative qt6-wayland wayland wayland-protocols
           run: |
             set -e
             ./scripts/build_freebsd.sh --jobs=2
-            ./scripts/verify_package.sh dist/*.pkg
+            LD_BIND_NOW=1 ./scripts/verify_package.sh dist/*.pkg
 
       - uses: actions/upload-artifact@v7
         with:
-          name: husky-panel-freebsd15-amd64
+          name: husky-panel-freebsd15-amd64-${{ matrix.branch }}
           path: dist/*.pkg
           if-no-files-found: error
           retention-days: 30
