@@ -15,7 +15,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Sets the version of the Debian, Fedora and Arch packages and of Bazel.
+"""Sets the version of the Debian, Fedora, Arch and FreeBSD packages and of Bazel.
 
 Usage:
   ./bump-version <version>    e.g. ./bump-version 1.0.0-flake1

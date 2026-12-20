@@ -1,0 +1,37 @@
+name: Build FreeBSD Package
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: FreeBSD 15 (amd64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and verify the FreeBSD package
+        uses: vmactions/freebsd-vm@v1
+        with:
+          release: "15.1"
+          mem: 6144
+          sync: rsync
+          prepare: |
+            set -e
+            mkdir -p /usr/local/etc/pkg/repos
+            echo 'FreeBSD-ports: { url: "pkg+https://pkg.FreeBSD.org/${ABI}/latest" }' > /usr/local/etc/pkg/repos/flake-build.conf
+            pkg install -y -r FreeBSD-ports bazel9 bash pkgconf glib kf6-kservice libdbusmenu-lxqt libxcb libxkbcommon plasma6-layer-shell-qt pulseaudio qt6-base qt6-declarative qt6-wayland wayland wayland-protocols
+          run: |
+            set -e
+            ./scripts/build_freebsd.sh
+            ./scripts/verify_package.sh dist/*.pkg
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: husky-panel-freebsd15-amd64
+          path: dist/*.pkg
+          if-no-files-found: error
+          retention-days: 30

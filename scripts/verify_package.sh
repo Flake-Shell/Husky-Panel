@@ -5,7 +5,7 @@
 # as root, in a pristine container of the distro the package was built for.
 #
 # Usage:
-#   ./scripts/verify_package.sh <package.deb|package.rpm|package.pkg.tar.zst>
+#   ./scripts/verify_package.sh <package.deb|package.rpm|package.pkg.tar.zst|package.pkg>
 # ---------------------------------------------------------------
 set -euo pipefail
 
@@ -35,6 +35,12 @@ case "$PACKAGE" in
     # Never install on top of outdated packages, Arch does not support that.
     pacman -Syu --noconfirm
     pacman -U --noconfirm "$PACKAGE"
+    ;;
+  *.pkg)
+    DEPENDS="$(pkg info -d -F "$PACKAGE")"
+    pkg add "$PACKAGE"
+    pkg check -d husky-panel
+    pkg check -s husky-panel
     ;;
   *) fail "unknown package type: $PACKAGE" ;;
 esac

@@ -84,7 +84,8 @@ install_file() {
   local dest="${DESTDIR}${PREFIX}/$3"
   echo "Installing ${dest}"
   # Sources are symlinks under `bazel run`; install(1) follows them.
-  "${SUDO[@]}" install -D -m "$1" "$2" "$dest"
+  "${SUDO[@]}" mkdir -p "$(dirname "$dest")"
+  "${SUDO[@]}" install -m "$1" "$2" "$dest"
 }
 
 install_file 755 "$BINARY" "bin/husky-panel"

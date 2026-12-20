@@ -201,6 +201,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  freebsd:
+    needs: check-version
+    uses: ./.github/workflows/build-freebsd.yml
+
   # ======================== Verification ========================
 
   # Install every package in a pristine container, where none of the build
@@ -251,7 +255,7 @@ jobs:
 
   release:
     name: Publish release
-    needs: verify
+    needs: [verify, freebsd]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     permissions:
@@ -297,6 +301,7 @@ jobs:
             echo "| Ubuntu 26.04 | \`*+ubuntu26.04_amd64.deb\` | \`*+ubuntu26.04_arm64.deb\` |"
             echo "| Fedora 45 | \`*.fc45.x86_64.rpm\` | \`*.fc45.aarch64.rpm\` |"
             echo "| Arch Linux | \`*-x86_64.pkg.tar.zst\` | \`*-aarch64.pkg.tar.zst\` |"
+            echo "| FreeBSD 15 | \`*-freebsd15-amd64.pkg\` | — |"
           } > notes.md
           tee -a "$GITHUB_STEP_SUMMARY" < notes.md
 

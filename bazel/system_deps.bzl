@@ -8,7 +8,7 @@ only fails once something in the build graph really depends on it.
 # Headers below these are reachable without being declared as inputs, because
 # the autoconfigured GCC/Clang toolchain lists them as built-in directories.
 def _builtin_include_dirs(rctx):
-    if rctx.os.name.startswith("linux"):
+    if rctx.os.name.startswith(("linux", "freebsd")):
         return ["/usr/include", "/usr/local/include"]
     return ["/usr/include"]
 
@@ -223,11 +223,18 @@ def _wayland_tools(rctx):
             ).format(path)))
     return build
 
-def _kde_libraries(rctx, libdir, include_root):
+def _cmake_package(rctx, libdirs, package):
+    for libdir in libdirs:
+        version = _cmake_package_version(rctx, libdir, package)
+        if version:
+            return libdir, version
+    return libdirs[0], None
+
+def _kde_libraries(rctx, libdirs, include_root):
     """LayerShellQt and KService do not provide pkg-config files."""
     build = []
 
-    version = _cmake_package_version(rctx, libdir, "KF6Service")
+    libdir, version = _cmake_package(rctx, libdirs, "KF6Service")
     include = include_root + "/KF6/KService"
     if version and rctx.path(include).exists:
         build.append(_library(
@@ -247,7 +254,7 @@ def _kde_libraries(rctx, libdir, include_root):
     # LayerShellQt must be the Qt 6 build (>= 6). Some distros (e.g. openKylin)
     # still ship the Plasma 5 / Qt 5 build under the same package name; linking
     # it pulls Qt5Core/Qt5Gui into the process and segfaults on startup.
-    version = _cmake_package_version(rctx, libdir, "LayerShellQt")
+    libdir, version = _cmake_package(rctx, libdirs, "LayerShellQt")
     found = version != None and int(version.split(".")[0]) >= 6
     if found:
         build.append(_library(
@@ -295,7 +302,7 @@ def _system_deps_repo_impl(rctx):
 
     build += _qt_tools(rctx)
     build += _wayland_tools(rctx)
-    kde, has_layer_shell_qt = _kde_libraries(rctx, qt_libdir, qt_prefix + "/include")
+    kde, has_layer_shell_qt = _kde_libraries(rctx, [qt_libdir, qt_prefix + "/lib"], qt_prefix + "/include")
     build += kde
 
     # Qt built with this feature requires -mno-direct-extern-access from
