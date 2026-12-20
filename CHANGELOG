@@ -1,5 +1,12 @@
 2026-12-20  CharOfString <root@charofstring.cc>
 
+	* VERSION 1.0.5-flake3
+
+	* Build FreeBSD packages against the Qt versions in quarterly and latest.
+	* 为 FreeBSD quarterly 和 latest 分别构建与 Qt 版本匹配的软件包。
+
+2026-12-20  CharOfString <root@charofstring.cc>
+
 	* VERSION 1.0.5-flake2
 
 	* Add FreeBSD 15 amd64 packaging and CI.

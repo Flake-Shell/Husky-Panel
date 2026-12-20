@@ -7,7 +7,7 @@
 
 Name:           %{app_name}
 Version:        %{app_version}
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        A monolithic bar for Linux desktop
 License:        GPL-3.0-only
 URL:            https://github.com/Flake-Shell/Husky-Panel
@@ -62,6 +62,9 @@ Plasma 6 / KWin.
 %{_datadir}/kwin/scripts/marcus-app-bridge/
 
 %changelog
+* Sun Dec 20 2026 CharOfString <root@charofstring.cc> - 1.0.5-3
+- Build FreeBSD packages against the Qt versions in quarterly and latest.
+
 * Sun Dec 20 2026 CharOfString <root@charofstring.cc> - 1.0.5-2
 - Add FreeBSD 15 amd64 packaging and CI.
 

@@ -1,3 +1,9 @@
+husky-panel (1.0.5-flake3) unstable; urgency=medium
+
+  * Build FreeBSD packages against the Qt versions in quarterly and latest.
+
+ -- CharOfString <root@charofstring.cc>  Sun, 20 Dec 2026 11:06:50 -0600
+
 husky-panel (1.0.5-flake2) unstable; urgency=medium
 
   * Add FreeBSD 15 amd64 packaging and CI.
